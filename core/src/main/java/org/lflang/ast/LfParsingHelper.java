@@ -21,58 +21,20 @@ import org.lflang.lf.Model;
  */
 public class LfParsingHelper {
 
-  private final Injector injector = new LFStandaloneSetup().createInjectorAndDoEMFRegistration();
-  @Inject XtextResourceSet resourceSet;
+    private final Injector injector = new LFStandaloneSetup().createInjectorAndDoEMFRegistration();
 
-  public Model parse(Path file) {
-    // Source:
-    // https://wiki.eclipse.org/Xtext/FAQ#How_do_I_load_my_model_in_a_standalone_Java_application_.3F
-    XtextResourceSet resourceSet =
-        this.resourceSet != null ? this.resourceSet : injector.getInstance(XtextResourceSet.class);
-    resourceSet.addLoadOption(XtextResource.OPTION_RESOLVE_ALL, Boolean.TRUE);
-    Resource resource =
-        resourceSet.getResource(URI.createFileURI(file.toFile().getAbsolutePath()), true);
-    return (Model) resource.getContents().get(0);
-  }
+    @Inject
+    XtextResourceSet resourceSet;
 
-  public Model parse(String fileContents) {
-    Path file = null;
-    try {
-      file = Files.createTempFile("lftests", ".lf");
-      Files.writeString(file, fileContents);
-      return parse(file);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
-    } finally {
-      if (file != null) {
-        try {
-          Files.deleteIfExists(file);
-        } catch (IOException e) {
-          throw new RuntimeException(e);
-        }
-      }
+    public Model parse(Path file) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public Model parseSourceAsIfInDirectory(Path directory, String sourceText) {
-    // Use nontrivial number to avoid collisions. This prevents TOCTOU errors
-    // which would show up when running tests concurrently.
-    int num = sourceText.hashCode();
-    while (Files.exists(directory.resolve("file" + num + ".lf"))) {
-      num++;
+    public Model parse(String fileContents) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Path file = directory.resolve("file" + num + ".lf");
-    try {
-      Files.writeString(file, sourceText);
-      return parse(file);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
-    } finally {
-      try {
-        Files.deleteIfExists(file);
-      } catch (IOException e) {
-        throw new RuntimeException(e);
-      }
+
+    public Model parseSourceAsIfInDirectory(Path directory, String sourceText) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

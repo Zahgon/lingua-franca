@@ -13,27 +13,22 @@ import org.lflang.generator.Range;
  */
 public class DefaultMessageReporter extends MessageReporterBase implements MessageReporter {
 
-  private void println(String s) {
-    System.out.println(s);
-  }
-
-  @Override
-  protected void report(Path path, Range range, DiagnosticSeverity severity, String message) {
-    reportWithoutPosition(severity, message);
-  }
-
-  @Override
-  protected void reportOnNode(
-      EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
-    reportWithoutPosition(severity, message);
-  }
-
-  @Override
-  protected void reportWithoutPosition(DiagnosticSeverity severity, String message) {
-    switch (severity) {
-      case Error -> println("ERROR: " + message);
-      case Warning -> println("WARNING: " + message);
-      case Information, Hint -> println("INFO: " + message);
+    private void println(String s) {
+        System.out.println(s);
     }
-  }
+
+    @Override
+    protected void report(Path path, Range range, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void reportOnNode(EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void reportWithoutPosition(DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

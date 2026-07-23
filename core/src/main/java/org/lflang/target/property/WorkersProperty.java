@@ -13,46 +13,42 @@ import org.lflang.target.property.type.PrimitiveType;
  */
 public final class WorkersProperty extends TargetProperty<Integer, PrimitiveType> {
 
-  /** Singleton target property instance. */
-  public static final WorkersProperty INSTANCE = new WorkersProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final WorkersProperty INSTANCE = new WorkersProperty();
 
-  private WorkersProperty() {
-    super(PrimitiveType.NON_NEGATIVE_INTEGER);
-  }
-
-  @Override
-  public Integer initialValue() {
-    return 0;
-  }
-
-  @Override
-  protected Integer fromString(String string, MessageReporter reporter) {
-    return Integer.parseInt(string); // FIXME: check for exception
-  }
-
-  @Override
-  public void validate(TargetConfig config, MessageReporter reporter) {
-    if (config.isSet(this)
-        && config.isSet(SingleThreadedProperty.INSTANCE)
-        && config.get(SingleThreadedProperty.INSTANCE).equals(true)) {
-      reporter
-          .at(config.lookup(this), Literals.KEY_VALUE_PAIR__NAME)
-          .error("Cannot specify workers in single-threaded mode.");
+    private WorkersProperty() {
+        super(PrimitiveType.NON_NEGATIVE_INTEGER);
     }
-  }
 
-  @Override
-  protected Integer fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.toInteger(node);
-  }
+    @Override
+    public Integer initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(Integer value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    protected Integer fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "workers";
-  }
+    @Override
+    public void validate(TargetConfig config, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected Integer fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Element toAstElement(Integer value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

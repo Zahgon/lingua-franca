@@ -7,27 +7,27 @@ import org.lflang.target.property.type.PrimitiveType;
 
 public abstract class StringProperty extends TargetProperty<String, PrimitiveType> {
 
-  public StringProperty() {
-    super(PrimitiveType.STRING);
-  }
+    public StringProperty() {
+        super(PrimitiveType.STRING);
+    }
 
-  @Override
-  public String initialValue() {
-    return "";
-  }
+    @Override
+    public String initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.elementToSingleString(node);
-  }
+    @Override
+    public String fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected String fromString(String string, MessageReporter reporter) {
-    return string;
-  }
+    @Override
+    protected String fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(String value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    public Element toAstElement(String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

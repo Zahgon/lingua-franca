@@ -38,344 +38,139 @@ import org.lflang.util.LFCommand;
  */
 public class CCompiler {
 
-  FileConfig fileConfig;
-  TargetConfig targetConfig;
-  MessageReporter messageReporter;
+    FileConfig fileConfig;
 
-  /**
-   * Indicate whether the compiler is in C++ mode. In C++ mode, the compiler produces .cpp files
-   * instead of .c files and uses a C++ compiler to compiler the code.
-   */
-  private final boolean cppMode;
+    TargetConfig targetConfig;
 
-  /** A factory for compiler commands. */
-  GeneratorCommandFactory commandFactory;
+    MessageReporter messageReporter;
 
-  /**
-   * Create an instance of CCompiler.
-   *
-   * @param targetConfig The current target configuration.
-   * @param fileConfig The current file configuration.
-   * @param messageReporter Used to report errors.
-   * @param cppMode Whether the generated code should be compiled as if it were C++.
-   */
-  public CCompiler(
-      TargetConfig targetConfig,
-      FileConfig fileConfig,
-      MessageReporter messageReporter,
-      boolean cppMode) {
-    this.fileConfig = fileConfig;
-    this.targetConfig = targetConfig;
-    this.messageReporter = messageReporter;
-    this.commandFactory = new GeneratorCommandFactory(messageReporter, fileConfig);
-    this.cppMode = cppMode;
-  }
+    /**
+     * Indicate whether the compiler is in C++ mode. In C++ mode, the compiler produces .cpp files
+     * instead of .c files and uses a C++ compiler to compiler the code.
+     */
+    private final boolean cppMode;
 
-  /**
-   * Run the C compiler by invoking cmake and make.
-   *
-   * @param generator An instance of GeneratorBase, only used to report error line numbers in the
-   *     Eclipse IDE.
-   * @param context The generator context.
-   * @return true if compilation succeeds, false otherwise.
-   */
-  public boolean runCCompiler(GeneratorBase generator, LFGeneratorContext context)
-      throws IOException {
-    // Set the build directory to be "build"
-    Path buildPath = fileConfig.getSrcGenPath().resolve("build");
-    // Remove the previous build directory if it exists to
-    // avoid any error residue that can occur in CMake from
-    // a previous build.
-    // FIXME: This is slow and only needed if an error
-    //  has previously occurred. Deleting the build directory
-    //  if no prior errors have occurred can prolong the compilation
-    //  substantially. See #1416 for discussion.
-    FileUtil.deleteDirectory(buildPath);
-    // Make sure the build directory exists
-    Files.createDirectories(buildPath);
+    /**
+     * A factory for compiler commands.
+     */
+    GeneratorCommandFactory commandFactory;
 
-    LFCommand compile = compileCmakeCommand();
-    if (compile == null) {
-      return false;
+    /**
+     * Create an instance of CCompiler.
+     *
+     * @param targetConfig The current target configuration.
+     * @param fileConfig The current file configuration.
+     * @param messageReporter Used to report errors.
+     * @param cppMode Whether the generated code should be compiled as if it were C++.
+     */
+    public CCompiler(TargetConfig targetConfig, FileConfig fileConfig, MessageReporter messageReporter, boolean cppMode) {
+        this.fileConfig = fileConfig;
+        this.targetConfig = targetConfig;
+        this.messageReporter = messageReporter;
+        this.commandFactory = new GeneratorCommandFactory(messageReporter, fileConfig);
+        this.cppMode = cppMode;
     }
 
-    // Use the user-specified compiler if any
-    if (targetConfig.isSet(CompilerProperty.INSTANCE)) {
-      if (cppMode) {
-        // Set the CXX environment variable to change the C++ compiler.
-        compile.replaceEnvironmentVariable("CXX", targetConfig.get(CompilerProperty.INSTANCE));
-      } else {
-        // Set the CC environment variable to change the C compiler.
-        compile.replaceEnvironmentVariable("CC", targetConfig.get(CompilerProperty.INSTANCE));
-      }
+    public boolean runCCompiler(GeneratorBase generator, LFGeneratorContext context) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    int cMakeReturnCode = compile.run(context.getCancelIndicator());
-
-    if (cMakeReturnCode != 0
-        && context.getMode() == LFGeneratorContext.Mode.STANDALONE
-        && !outputContainsKnownCMakeErrors(compile.getErrors())) {
-      messageReporter.nowhere().error("CMake failed with error code " + cMakeReturnCode);
+    public LFCommand compileCmakeCommand() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // For warnings (vs. errors), the return code is 0.
-    // But we still want to mark the IDE.
-    if (compile.getErrors().length() > 0
-        && context.getMode() != LFGeneratorContext.Mode.STANDALONE
-        && !outputContainsKnownCMakeErrors(compile.getErrors())) {
-      generator.reportCommandErrors(compile.getErrors());
-    }
-
-    int makeReturnCode = 0;
-
-    if (cMakeReturnCode == 0) {
-      LFCommand build = buildCmakeCommand();
-
-      makeReturnCode = build.run(context.getCancelIndicator());
-
-      if (makeReturnCode != 0
-          && context.getMode() == LFGeneratorContext.Mode.STANDALONE
-          && !outputContainsKnownCMakeErrors(build.getErrors())) {
-        messageReporter.nowhere().error("CMake failed with error code " + makeReturnCode);
-      }
-
-      // For warnings (vs. errors), the return code is 0.
-      // But we still want to mark the IDE.
-      if (build.getErrors().length() > 0
-          && context.getMode() != LFGeneratorContext.Mode.STANDALONE
-          && !outputContainsKnownCMakeErrors(build.getErrors())) {
-        generator.reportCommandErrors(build.getErrors());
-      }
-
-      if (makeReturnCode == 0 && build.getErrors().length() == 0) {
-        messageReporter
-            .nowhere()
-            .info(
-                "SUCCESS: Compiling generated code for "
-                    + fileConfig.name
-                    + " finished with no errors.");
-      }
-      var options = targetConfig.getOrDefault(PlatformProperty.INSTANCE);
-      if (options.platform() == Platform.ZEPHYR && options.flash().value()) {
-        messageReporter.nowhere().info("Invoking flash command for Zephyr");
-        LFCommand flash = buildWestFlashCommand(options);
-        int flashRet = flash.run();
-        if (flashRet != 0) {
-          messageReporter.nowhere().error("West flash command failed with error code " + flashRet);
-        } else {
-          messageReporter.nowhere().info("SUCCESS: Flashed application with west");
+    private static List<String> cmakeOptions(TargetConfig targetConfig, FileConfig fileConfig) {
+        List<String> arguments = new ArrayList<>();
+        String separator = File.separator;
+        String quote = "\"";
+        String srcPath = fileConfig.srcPath.toString();
+        String rootPath = fileConfig.srcPkgPath.toString();
+        String srcGenPath = fileConfig.getSrcGenPath().toString();
+        if (separator.equals("\\")) {
+            // Windows requires escaping the backslashes.
+            separator = "\\\\\\\\";
+            quote = "\\\"";
+            srcPath = srcPath.replaceAll("\\\\", "\\\\\\\\");
+            rootPath = rootPath.replaceAll("\\\\", "\\\\\\\\");
+            srcGenPath = srcGenPath.replaceAll("\\\\", "\\\\\\\\");
         }
-      }
-    }
-    return cMakeReturnCode == 0 && makeReturnCode == 0;
-  }
-
-  /**
-   * Return a command to compile the specified C file using CMake. This produces a C-specific
-   * compile command.
-   */
-  public LFCommand compileCmakeCommand() {
-    // Set the build directory to be "build"
-    Path buildPath = fileConfig.getSrcGenPath().resolve("build");
-
-    LFCommand command =
-        commandFactory.createCommand("cmake", cmakeOptions(targetConfig, fileConfig), buildPath);
-    if (command == null) {
-      messageReporter
-          .nowhere()
-          .error(
-              "The C/CCpp target requires CMAKE >= "
-                  + CCmakeGenerator.MIN_CMAKE_VERSION
-                  + " to compile the generated code. Auto-compiling can be disabled using the"
-                  + " \"no-compile: true\" target property.");
-    }
-    return command;
-  }
-
-  private static List<String> cmakeOptions(TargetConfig targetConfig, FileConfig fileConfig) {
-    List<String> arguments = new ArrayList<>();
-    String separator = File.separator;
-    String quote = "\"";
-    String srcPath = fileConfig.srcPath.toString();
-    String rootPath = fileConfig.srcPkgPath.toString();
-    String srcGenPath = fileConfig.getSrcGenPath().toString();
-    if (separator.equals("\\")) {
-      // Windows requires escaping the backslashes.
-      separator = "\\\\\\\\";
-      quote = "\\\"";
-      srcPath = srcPath.replaceAll("\\\\", "\\\\\\\\");
-      rootPath = rootPath.replaceAll("\\\\", "\\\\\\\\");
-      srcGenPath = srcGenPath.replaceAll("\\\\", "\\\\\\\\");
-    }
-    arguments.addAll(
-        List.of(
-            "-DCMAKE_BUILD_TYPE="
-                + (targetConfig.isSet(BuildTypeProperty.INSTANCE)
-                    ? targetConfig.get(BuildTypeProperty.INSTANCE).toString()
-                    : "Release"),
-            "-DCMAKE_INSTALL_PREFIX=" + FileUtil.toUnixString(fileConfig.getOutPath()),
-            "-DCMAKE_INSTALL_BINDIR="
-                + FileUtil.toUnixString(fileConfig.getOutPath().relativize(fileConfig.binPath)),
-            "-DLF_FILE_SEPARATOR='" + quote + separator + quote + "'"));
-    // Add #define for source file directory.
-    // Do not do this for federated programs because for those, the definition is put
-    // into the cmake file (and fileConfig.srcPath is the wrong directory anyway).
-    if (!fileConfig.srcPath.toString().contains("fed-gen")) {
-      // Do not convert to Unix path
-      arguments.add("-DLF_SOURCE_DIRECTORY=" + srcPath);
-      arguments.add("-DLF_PACKAGE_DIRECTORY=" + rootPath);
-      arguments.add("-DLF_SOURCE_GEN_DIRECTORY=" + srcGenPath);
+        arguments.addAll(List.of("-DCMAKE_BUILD_TYPE=" + (targetConfig.isSet(BuildTypeProperty.INSTANCE) ? targetConfig.get(BuildTypeProperty.INSTANCE).toString() : "Release"), "-DCMAKE_INSTALL_PREFIX=" + FileUtil.toUnixString(fileConfig.getOutPath()), "-DCMAKE_INSTALL_BINDIR=" + FileUtil.toUnixString(fileConfig.getOutPath().relativize(fileConfig.binPath)), "-DLF_FILE_SEPARATOR='" + quote + separator + quote + "'"));
+        // Add #define for source file directory.
+        // Do not do this for federated programs because for those, the definition is put
+        // into the cmake file (and fileConfig.srcPath is the wrong directory anyway).
+        if (!fileConfig.srcPath.toString().contains("fed-gen")) {
+            // Do not convert to Unix path
+            arguments.add("-DLF_SOURCE_DIRECTORY=" + srcPath);
+            arguments.add("-DLF_PACKAGE_DIRECTORY=" + rootPath);
+            arguments.add("-DLF_SOURCE_GEN_DIRECTORY=" + srcGenPath);
+        }
+        // Append user-provided CMake configure definitions. These come after built-ins so they can
+        // override defaults (e.g., CMAKE_BUILD_TYPE).
+        targetConfig.getOrDefault(CmakeArgsProperty.INSTANCE).forEach((key, value) -> arguments.add("-D" + key + "=" + (value == null ? "" : value)));
+        arguments.add(FileUtil.toUnixString(fileConfig.getSrcGenPath()));
+        if (GeneratorUtils.isHostWindows()) {
+            arguments.add("-DCMAKE_SYSTEM_VERSION=\"10.0\"");
+        }
+        return arguments;
     }
 
-    // Append user-provided CMake configure definitions. These come after built-ins so they can
-    // override defaults (e.g., CMAKE_BUILD_TYPE).
-    targetConfig
-        .getOrDefault(CmakeArgsProperty.INSTANCE)
-        .forEach((key, value) -> arguments.add("-D" + key + "=" + (value == null ? "" : value)));
-
-    arguments.add(FileUtil.toUnixString(fileConfig.getSrcGenPath()));
-
-    if (GeneratorUtils.isHostWindows()) {
-      arguments.add("-DCMAKE_SYSTEM_VERSION=\"10.0\"");
-    }
-    return arguments;
-  }
-
-  /** Return the cmake config name corresponding to a given build type. */
-  private String buildTypeToCmakeConfig(BuildType type) {
-    if (type == null) {
-      return "Release";
-    }
-    switch (type) {
-      case TEST:
-        return "Debug";
-      default:
-        return type.toString();
-    }
-  }
-
-  /**
-   * Return a command to build the specified C file using CMake. This produces a C-specific build
-   * command.
-   *
-   * <p>Note: It appears that configuration and build cannot happen in one command. Therefore, this
-   * is separated into a compile command and a build command.
-   */
-  public LFCommand buildCmakeCommand() {
-    // Set the build directory to be "build"
-    Path buildPath = fileConfig.getSrcGenPath().resolve("build");
-    String cores = String.valueOf(Runtime.getRuntime().availableProcessors());
-    LFCommand command =
-        commandFactory.createCommand(
-            "cmake",
-            List.of(
-                "--build",
-                ".",
-                "--target",
-                "install",
-                "--parallel",
-                cores,
-                "--config",
-                buildTypeToCmakeConfig(targetConfig.get(BuildTypeProperty.INSTANCE))),
-            buildPath);
-    if (command == null) {
-      messageReporter
-          .nowhere()
-          .error(
-              "The C/CCpp target requires CMAKE >= 3.5 to compile the generated code."
-                  + " Auto-compiling can be disabled using the \"no-compile: true\" target"
-                  + " property.");
-    }
-    return command;
-  }
-
-  /**
-   * Return a flash/emulate command using west. If board is null (defaults to qemu_cortex_m3) or
-   * qemu_* Return a flash command which runs the target as an emulation If ordinary target, return
-   * `west flash`
-   */
-  public LFCommand buildWestFlashCommand(PlatformOptions options) {
-    // Set the build directory to be "build"
-    Path buildPath = fileConfig.getSrcGenPath().resolve("build");
-    Option<String> board = options.board();
-    String boardValue = board.value();
-    LFCommand cmd;
-    if (!board.setByUser() || boardValue.startsWith("qemu") || boardValue.equals("native_posix")) {
-      cmd = commandFactory.createCommand("west", List.of("build", "-t", "run"), buildPath);
-    } else {
-      cmd = commandFactory.createCommand("west", List.of("flash"), buildPath);
-    }
-    if (cmd == null) {
-      messageReporter.nowhere().error("Could not create west flash command.");
+    /**
+     * Return the cmake config name corresponding to a given build type.
+     */
+    private String buildTypeToCmakeConfig(BuildType type) {
+        if (type == null) {
+            return "Release";
+        }
+        switch(type) {
+            case TEST:
+                return "Debug";
+            default:
+                return type.toString();
+        }
     }
 
-    return cmd;
-  }
-
-  /**
-   * Check if the output produced by CMake has any known and common errors. If a known error is
-   * detected, a specialized, more informative message is shown.
-   *
-   * <p>Errors currently detected:
-   *
-   * <ul>
-   *   <li>C++ compiler used to compile C files: This error shows up as &#39;#error &quot;The
-   *       CMAKE_C_COMPILER is set to a C++ compiler&quot;&#39; in the &#39;CMakeOutput&#39; string.
-   * </ul>
-   *
-   * @param CMakeOutput The captured output from CMake.
-   * @return true if the provided 'CMakeOutput' contains a known error. false otherwise.
-   */
-  @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-  private boolean outputContainsKnownCMakeErrors(String CMakeOutput) {
-    // Check if the error thrown is due to the wrong compiler
-    if (CMakeOutput.contains("The CMAKE_C_COMPILER is set to a C++ compiler")) {
-      // If so, print an appropriate error message
-      if (targetConfig.get(CompilerProperty.INSTANCE) != null) {
-        messageReporter
-            .nowhere()
-            .error(
-                "A C++ compiler was requested in the compiler target property."
-                    + " Use the CCpp or the Cpp target instead.");
-      } else {
-        messageReporter
-            .nowhere()
-            .error(
-                "\"A C++ compiler was detected."
-                    + " The C target works best with a C compiler."
-                    + " Use the CCpp or the Cpp target instead.\"");
-      }
-      return true;
+    public LFCommand buildCmakeCommand() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /**
-   * Produces the filename including the target-specific extension
-   *
-   * @param fileName The base name of the file without any extensions
-   * @param cppMode Indicate whether the compiler is in C++ mode In C++ mode, the compiler produces
-   *     .cpp files instead of .c files and uses a C++ compiler to compiler the code.
-   * @param targetConfig The target configuration.
-   */
-  static String getTargetFileName(String fileName, boolean cppMode, TargetConfig targetConfig) {
-    return fileName + getFileExtension(cppMode, targetConfig);
-  }
+    public LFCommand buildWestFlashCommand(PlatformOptions options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Return the file extension of the output source files.
-   *
-   * @param cppMode Whether we are building C code using a C++ compiler.
-   * @param targetConfig The target configuration that parameterizes the build process.
-   */
-  static String getFileExtension(boolean cppMode, TargetConfig targetConfig) {
-    if (targetConfig.getOrDefault(PlatformProperty.INSTANCE).platform() == Platform.ARDUINO) {
-      return ".ino";
+    /**
+     * Check if the output produced by CMake has any known and common errors. If a known error is
+     * detected, a specialized, more informative message is shown.
+     *
+     * <p>Errors currently detected:
+     *
+     * <ul>
+     *   <li>C++ compiler used to compile C files: This error shows up as &#39;#error &quot;The
+     *       CMAKE_C_COMPILER is set to a C++ compiler&quot;&#39; in the &#39;CMakeOutput&#39; string.
+     * </ul>
+     *
+     * @param CMakeOutput The captured output from CMake.
+     * @return true if the provided 'CMakeOutput' contains a known error. false otherwise.
+     */
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    private boolean outputContainsKnownCMakeErrors(String CMakeOutput) {
+        // Check if the error thrown is due to the wrong compiler
+        if (CMakeOutput.contains("The CMAKE_C_COMPILER is set to a C++ compiler")) {
+            // If so, print an appropriate error message
+            if (targetConfig.get(CompilerProperty.INSTANCE) != null) {
+                messageReporter.nowhere().error("A C++ compiler was requested in the compiler target property." + " Use the CCpp or the Cpp target instead.");
+            } else {
+                messageReporter.nowhere().error("\"A C++ compiler was detected." + " The C target works best with a C compiler." + " Use the CCpp or the Cpp target instead.\"");
+            }
+            return true;
+        }
+        return false;
     }
-    if (cppMode) {
-      // If the C++ mode is enabled, use a .cpp extension
-      return ".cpp";
+
+    static String getTargetFileName(String fileName, boolean cppMode, TargetConfig targetConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ".c";
-  }
+
+    static String getFileExtension(boolean cppMode, TargetConfig targetConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -174,3 +174,8 @@ core/model/
 # Exclude all build directories except test/Python/build for testing purposes
 !test/Python/build/
 
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

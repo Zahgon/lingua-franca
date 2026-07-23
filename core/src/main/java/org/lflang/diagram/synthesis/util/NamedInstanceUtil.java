@@ -12,20 +12,14 @@ import org.lflang.generator.NamedInstance;
  * @ingroup Diagram
  */
 public class NamedInstanceUtil {
-  public static final Property<NamedInstance<?>> LINKED_INSTANCE =
-      new Property<>("org.lflang.linguafranca.diagram.synthesis.graph.instance");
 
-  /** Establishes a link between KGraphElement and NamedInstance. */
-  public static IPropertyHolder linkInstance(KGraphElement elem, NamedInstance<?> instance) {
-    return elem.setProperty(LINKED_INSTANCE, instance);
-  }
+    public static final Property<NamedInstance<?>> LINKED_INSTANCE = new Property<>("org.lflang.linguafranca.diagram.synthesis.graph.instance");
 
-  /** Returns the linked NamedInstance for the given KGraphElement. */
-  public static NamedInstance<?> getLinkedInstance(KGraphElement elem) {
-    var instance = elem.getProperty(LINKED_INSTANCE);
-    if (instance != null) {
-      return instance;
+    public static IPropertyHolder linkInstance(KGraphElement elem, NamedInstance<?> instance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
+
+    public static NamedInstance<?> getLinkedInstance(KGraphElement elem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

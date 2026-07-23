@@ -23,34 +23,29 @@ import org.lflang.validation.LFNamesAreUniqueValidationHelper;
  */
 public class LFRuntimeModule extends AbstractLFRuntimeModule {
 
-  /** Establish a binding to our custom resource description strategy. */
-  public Class<? extends IDefaultResourceDescriptionStrategy>
-      bindIDefaultResourceDescriptionStrategy() {
-    return LFResourceDescriptionStrategy.class;
-  }
+    public Class<? extends IDefaultResourceDescriptionStrategy> bindIDefaultResourceDescriptionStrategy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Establish a binding to our custom global scope provider. */
-  @Override
-  public Class<? extends IGlobalScopeProvider> bindIGlobalScopeProvider() {
-    return LFGlobalScopeProvider.class;
-  }
+    @Override
+    public Class<? extends IGlobalScopeProvider> bindIGlobalScopeProvider() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Establish a binding to a helper that checks that names are unique. */
-  public Class<? extends INamesAreUniqueValidationHelper> bindNamesAreUniqueValidationHelper() {
-    return LFNamesAreUniqueValidationHelper.class;
-  }
+    public Class<? extends INamesAreUniqueValidationHelper> bindNamesAreUniqueValidationHelper() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Class<? extends ISyntaxErrorMessageProvider> bindISyntaxErrorMessageProvider() {
-    return LFSyntaxErrorMessageProvider.class;
-  }
+    public Class<? extends ISyntaxErrorMessageProvider> bindISyntaxErrorMessageProvider() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The error reporter. `org.lflang.lfc.LFStandaloneModule` overrides this binding. */
-  public Class<? extends MessageReporter> bindErrorReporter() {
-    return DefaultMessageReporter.class;
-  }
+    public Class<? extends MessageReporter> bindErrorReporter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Class<? extends IFormatter2> bindIFormatter2() {
-    return LFFormatter.class;
-  }
+    @Override
+    public Class<? extends IFormatter2> bindIFormatter2() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

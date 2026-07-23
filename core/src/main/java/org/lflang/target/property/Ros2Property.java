@@ -1,17 +1,21 @@
 package org.lflang.target.property;
 
-/** If true, generate ROS2 specific code. */
+/**
+ * If true, generate ROS2 specific code.
+ */
 public final class Ros2Property extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final Ros2Property INSTANCE = new Ros2Property();
+    /**
+     * Singleton target property instance.
+     */
+    public static final Ros2Property INSTANCE = new Ros2Property();
 
-  private Ros2Property() {
-    super();
-  }
+    private Ros2Property() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "ros2";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

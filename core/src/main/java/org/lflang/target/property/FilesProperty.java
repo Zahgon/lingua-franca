@@ -1,17 +1,21 @@
 package org.lflang.target.property;
 
-/** Directive to stage particular files on the class path to be processed by the code generator. */
+/**
+ * Directive to stage particular files on the class path to be processed by the code generator.
+ */
 public final class FilesProperty extends FileListProperty {
 
-  /** Singleton target property instance. */
-  public static final FilesProperty INSTANCE = new FilesProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final FilesProperty INSTANCE = new FilesProperty();
 
-  private FilesProperty() {
-    super();
-  }
+    private FilesProperty() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "files";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

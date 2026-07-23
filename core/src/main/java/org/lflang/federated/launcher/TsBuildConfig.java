@@ -15,21 +15,17 @@ import org.lflang.federated.generator.FederationFileConfig;
  */
 public class TsBuildConfig extends BuildConfig {
 
-  public TsBuildConfig(
-      FederateInstance federate, FederationFileConfig fileConfig, MessageReporter messageReporter) {
-    super(federate, fileConfig, messageReporter);
-  }
+    public TsBuildConfig(FederateInstance federate, FederationFileConfig fileConfig, MessageReporter messageReporter) {
+        super(federate, fileConfig, messageReporter);
+    }
 
-  @Override
-  public String compileCommand() {
-    return null;
-  }
+    @Override
+    public String compileCommand() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String localExecuteCommand() {
-    String jsFilename = federate.name + ".js";
-    return "node "
-        + fileConfig.getSrcGenPath().resolve(federate.name).resolve("dist").resolve(jsFilename)
-        + " -i $FEDERATION_ID";
-  }
+    @Override
+    public String localExecuteCommand() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

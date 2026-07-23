@@ -18,38 +18,16 @@ import org.lflang.target.TargetConfig;
  * @ingroup Generator
  */
 public class PythonPreambleGenerator {
-  /**
-   * Generates preambles defined by user for a given reactor. The preamble code is put inside the
-   * reactor class.
-   */
-  public static String generatePythonPreambles(List<Preamble> preambles) {
-    List<String> preamblesCode = new ArrayList<>();
-    preambles.forEach(p -> preamblesCode.add(ASTUtils.toText(p.getCode())));
-    return preamblesCode.size() > 0
-        ? String.join(
-            "\n",
-            "# From the preamble, verbatim:",
-            String.join("\n", preamblesCode),
-            "# End of preamble.")
-        : "";
-  }
 
-  public static String generateCDefineDirectives(
-      TargetConfig targetConfig, Path srcGenPath, boolean hasModalReactors) {
-    // TODO: Delete all of this. It is not used.
-    CodeBuilder code = new CodeBuilder();
-    code.pr(CPreambleGenerator.generateDefineDirectives(targetConfig, srcGenPath));
-    return code.toString();
-  }
-
-  public static String generateCIncludeStatements(
-      TargetConfig targetConfig, boolean CCppMode, boolean hasModalReactors) {
-    CodeBuilder code = new CodeBuilder();
-    code.pr("#include \"pythontarget.h\"");
-    code.pr(CPreambleGenerator.generateIncludeStatements(targetConfig, CCppMode));
-    if (hasModalReactors) {
-      code.pr("#include \"include/modal_models/definitions.h\"");
+    public static String generatePythonPreambles(List<Preamble> preambles) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return code.toString();
-  }
+
+    public static String generateCDefineDirectives(TargetConfig targetConfig, Path srcGenPath, boolean hasModalReactors) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String generateCIncludeStatements(TargetConfig targetConfig, boolean CCppMode, boolean hasModalReactors) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

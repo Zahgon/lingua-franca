@@ -16,117 +16,68 @@ import org.lflang.util.FileUtil;
  */
 public class StandaloneIssueAcceptor implements ValidationMessageAcceptor {
 
-  @Inject private IssueCollector collector;
-  @Inject private ReportingBackend backend;
+    @Inject
+    private IssueCollector collector;
 
-  boolean getErrorsOccurred() {
-    return collector.getErrorsOccurred();
-  }
+    @Inject
+    private ReportingBackend backend;
 
-  void accept(LfIssue lfIssue) {
-    if (lfIssue.getSeverity() == Severity.INFO) {
-      // print info statements instead of collecting them
-      backend.printIssue(lfIssue);
-    } else {
-      collector.accept(lfIssue);
+    boolean getErrorsOccurred() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  void accept(
-      Severity severity,
-      String message,
-      EObject object,
-      EStructuralFeature feature,
-      int index,
-      String code,
-      String... issueData) {
-    EObjectDiagnosticImpl diagnostic =
-        new EObjectDiagnosticImpl(severity, code, message, object, feature, index, issueData);
-
-    LfIssue lfIssue =
-        new LfIssue(
-            message,
-            severity,
-            getPath(diagnostic),
-            diagnostic.getLine(),
-            diagnostic.getColumn(),
-            diagnostic.getLineEnd(),
-            diagnostic.getColumnEnd(),
-            diagnostic.getLength());
-
-    accept(lfIssue);
-  }
-
-  /** Best effort to get a fileName. May return null. */
-  private Path getPath(EObjectDiagnosticImpl diagnostic) {
-    Path file = null;
-    try {
-      file = FileUtil.toPath(diagnostic.getUriToProblem());
-    } catch (IllegalArgumentException e) {
-      // just continue with null
+    void accept(LfIssue lfIssue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return file;
-  }
 
-  private void accept(
-      Severity severity,
-      String message,
-      EObject object,
-      int offset,
-      int length,
-      String code,
-      String... issueData) {
-    throw new UnsupportedOperationException("not implemented: range based diagnostics");
-  }
+    void accept(Severity severity, String message, EObject object, EStructuralFeature feature, int index, String code, String... issueData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void acceptError(
-      String message,
-      EObject object,
-      EStructuralFeature feature,
-      int index,
-      String code,
-      String... issueData) {
-    accept(Severity.ERROR, message, object, feature, index, code, issueData);
-  }
+    /**
+     * Best effort to get a fileName. May return null.
+     */
+    private Path getPath(EObjectDiagnosticImpl diagnostic) {
+        Path file = null;
+        try {
+            file = FileUtil.toPath(diagnostic.getUriToProblem());
+        } catch (IllegalArgumentException e) {
+            // just continue with null
+        }
+        return file;
+    }
 
-  @Override
-  public void acceptError(
-      String message, EObject object, int offset, int length, String code, String... issueData) {
-    accept(Severity.ERROR, message, object, offset, length, code, issueData);
-  }
+    private void accept(Severity severity, String message, EObject object, int offset, int length, String code, String... issueData) {
+        throw new UnsupportedOperationException("not implemented: range based diagnostics");
+    }
 
-  @Override
-  public void acceptWarning(
-      String message,
-      EObject object,
-      EStructuralFeature feature,
-      int index,
-      String code,
-      String... issueData) {
-    accept(Severity.WARNING, message, object, feature, index, code, issueData);
-  }
+    @Override
+    public void acceptError(String message, EObject object, EStructuralFeature feature, int index, String code, String... issueData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void acceptWarning(
-      String message, EObject object, int offset, int length, String code, String... issueData) {
-    accept(Severity.WARNING, message, object, offset, length, code, issueData);
-  }
+    @Override
+    public void acceptError(String message, EObject object, int offset, int length, String code, String... issueData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void acceptInfo(
-      String message,
-      EObject object,
-      EStructuralFeature feature,
-      int index,
-      String code,
-      String... issueData) {
-    accept(Severity.INFO, message, object, feature, index, code, issueData);
-  }
+    @Override
+    public void acceptWarning(String message, EObject object, EStructuralFeature feature, int index, String code, String... issueData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void acceptInfo(
-      String message, EObject object, int offset, int length, String code, String... issueData) {
-    accept(Severity.INFO, message, object, offset, length, code, issueData);
-  }
+    @Override
+    public void acceptWarning(String message, EObject object, int offset, int length, String code, String... issueData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void acceptInfo(String message, EObject object, EStructuralFeature feature, int index, String code, String... issueData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void acceptInfo(String message, EObject object, int offset, int length, String code, String... issueData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

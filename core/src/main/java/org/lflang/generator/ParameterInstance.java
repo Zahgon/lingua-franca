@@ -20,73 +20,48 @@ import org.lflang.lf.Parameter;
  */
 public class ParameterInstance extends NamedInstance<Parameter> {
 
-  /**
-   * Create a runtime instance from the specified definition and with the specified parent that
-   * instantiated it.
-   *
-   * @param definition The declaration in the AST.
-   * @param parent The reactor instance this parameter is a part of.
-   */
-  public ParameterInstance(Parameter definition, ReactorInstance parent) {
-    super(definition, parent);
-    if (parent == null) {
-      throw new InvalidSourceException("Cannot create a ParameterInstance with no parent.");
+    /**
+     * Create a runtime instance from the specified definition and with the specified parent that
+     * instantiated it.
+     *
+     * @param definition The declaration in the AST.
+     * @param parent The reactor instance this parameter is a part of.
+     */
+    public ParameterInstance(Parameter definition, ReactorInstance parent) {
+        super(definition, parent);
+        if (parent == null) {
+            throw new InvalidSourceException("Cannot create a ParameterInstance with no parent.");
+        }
+        this.type = ASTUtils.getInferredType(definition);
     }
 
-    this.type = ASTUtils.getInferredType(definition);
-  }
+    /////////////////////////////////////////////
+    //// Public Fields
+    public InferredType type;
 
-  /////////////////////////////////////////////
-  //// Public Fields
-
-  public InferredType type;
-
-  /////////////////////////////////////////////
-  //// Public Methods
-
-  /** Get the initial value of this parameter. */
-  private Initializer getInitialValue() {
-    return definition.getInit();
-  }
-
-  /**
-   * Return the (possibly overridden) value of this parameter in the containing instance. Parameter
-   * references are resolved to actual expressions.
-   */
-  public Initializer getActualValue() {
-    Assignment override = getOverride();
-    Initializer init;
-    if (override != null) {
-      init = override.getRhs();
-    } else {
-      init = getInitialValue();
+    /////////////////////////////////////////////
+    //// Public Methods
+    /**
+     * Get the initial value of this parameter.
+     */
+    private Initializer getInitialValue() {
+        return definition.getInit();
     }
-    return init;
-  }
 
-  /**
-   * Return the name of this parameter.
-   *
-   * @return The name of this parameter.
-   */
-  public String getName() {
-    return this.definition.getName();
-  }
+    public Initializer getActualValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Return the assignment that overrides this parameter in the parent's instantiation or null if
-   * there is no override.
-   */
-  public Assignment getOverride() {
-    List<Assignment> assignments = parent.definition.getParameters();
-    Optional<Assignment> assignment =
-        assignments.stream().filter(it -> it.getLhs() == definition).findFirst();
-    return assignment.orElse(null);
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Return a descriptive string. */
-  @Override
-  public String toString() {
-    return "ParameterInstance " + getFullName();
-  }
+    public Assignment getOverride() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

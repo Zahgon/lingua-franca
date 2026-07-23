@@ -13,22 +13,17 @@ import org.lflang.generator.LFGeneratorContext;
  */
 public class RtiDockerGenerator extends CDockerGenerator {
 
-  public RtiDockerGenerator(LFGeneratorContext context) {
-    super(context);
-  }
+    public RtiDockerGenerator(LFGeneratorContext context) {
+        super(context);
+    }
 
-  @Override
-  protected String generateDockerFileContent() {
-    InputStream stream =
-        RtiDockerGenerator.class.getResourceAsStream(
-            "/lib/c/reactor-c/core/federated/RTI/rti.Dockerfile");
-    return new BufferedReader(new InputStreamReader(stream))
-        .lines()
-        .collect(Collectors.joining("\n"));
-  }
+    @Override
+    protected String generateDockerFileContent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String builderBase() {
-    return defaultImage();
-  }
+    @Override
+    public String builderBase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

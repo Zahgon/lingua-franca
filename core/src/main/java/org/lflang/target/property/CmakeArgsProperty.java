@@ -14,59 +14,50 @@ import org.lflang.target.property.type.StringDictionaryType;
  * <p>Each key-value pair is converted to a CMake configure definition of the form {@code -Dkey=value}.
  * This is applied when invoking CMake (not when generating CMakeLists.txt).
  */
-public final class CmakeArgsProperty
-    extends TargetProperty<Map<String, String>, StringDictionaryType> {
+public final class CmakeArgsProperty extends TargetProperty<Map<String, String>, StringDictionaryType> {
 
-  /** Singleton target property instance. */
-  public static final CmakeArgsProperty INSTANCE = new CmakeArgsProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final CmakeArgsProperty INSTANCE = new CmakeArgsProperty();
 
-  private CmakeArgsProperty() {
-    // Reuse the existing "string keys -> string values" dictionary type.
-    super(StringDictionaryType.COMPILE_DEFINITION);
-  }
-
-  @Override
-  public void update(TargetConfig config, Map<String, String> value) {
-    var pairs = new HashMap<>(value);
-    var existing = config.get(this);
-    if (config.isSet(this)) {
-      existing.forEach(
-          (k, v) -> {
-            if (!pairs.containsKey(k)) {
-              pairs.put(k, v);
-            }
-          });
+    private CmakeArgsProperty() {
+        // Reuse the existing "string keys -> string values" dictionary type.
+        super(StringDictionaryType.COMPILE_DEFINITION);
     }
-    config.set(this, pairs);
-  }
 
-  @Override
-  public Map<String, String> initialValue() {
-    return Map.of();
-  }
+    @Override
+    public void update(TargetConfig config, Map<String, String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected Map<String, String> fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.elementToStringMaps(node);
-  }
+    @Override
+    public Map<String, String> initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected Map<String, String> fromString(String string, MessageReporter reporter) {
-    throw new UnsupportedOperationException("Not supported yet.");
-  }
+    @Override
+    protected Map<String, String> fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(Map<String, String> value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    protected Map<String, String> fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "cmake-args";
-  }
+    @Override
+    public Element toAstElement(Map<String, String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean loadFromImport() {
-    return true;
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean loadFromImport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

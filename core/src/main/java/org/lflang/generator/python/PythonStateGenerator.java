@@ -13,32 +13,12 @@ import org.lflang.lf.StateVar;
  * @ingroup Generator
  */
 public class PythonStateGenerator {
-  /**
-   * Generate state variable instantiations for reactor "decl"
-   *
-   * @param decl The reactor declaration to generate state variables.
-   */
-  public static String generatePythonInstantiations(ReactorDecl decl) {
-    List<String> lines = new ArrayList<>();
-    lines.add("# Define state variables");
-    // Next, handle state variables
-    for (StateVar state : ASTUtils.allStateVars(ASTUtils.toDefinition(decl))) {
-      lines.add("self." + state.getName() + " = " + generatePythonInitializer(state));
-    }
-    lines.add("");
-    return String.join("\n", lines);
-  }
 
-  /**
-   * Handle initialization for state variable
-   *
-   * @param state a state variable
-   */
-  public static String generatePythonInitializer(StateVar state) {
-    if (!ASTUtils.isInitialized(state)) {
-      return "None";
+    public static String generatePythonInstantiations(ReactorDecl decl) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return PythonTypes.getInstance()
-        .getTargetExpr(state.getInit().getExpr(), InferredType.undefined());
-  }
+
+    public static String generatePythonInitializer(StateVar state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

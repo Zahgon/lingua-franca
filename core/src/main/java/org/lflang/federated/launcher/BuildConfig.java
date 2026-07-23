@@ -11,37 +11,41 @@ import org.lflang.federated.generator.FederationFileConfig;
  */
 public abstract class BuildConfig {
 
-  /** The federate that this configuration applies to. */
-  protected final FederateInstance federate;
+    /**
+     * The federate that this configuration applies to.
+     */
+    protected final FederateInstance federate;
 
-  /** An error reporter to report problems. */
-  protected final MessageReporter messageReporter;
+    /**
+     * An error reporter to report problems.
+     */
+    protected final MessageReporter messageReporter;
 
-  /** The file configuration of the federation that the federate belongs to. */
-  protected final FederationFileConfig fileConfig;
+    /**
+     * The file configuration of the federation that the federate belongs to.
+     */
+    protected final FederationFileConfig fileConfig;
 
-  /**
-   * Create a new build configuration.
-   *
-   * @param federate The federate that this configuration applies to.
-   * @param fileConfig The file configuration of the federation that the federate belongs to.
-   * @param messageReporter An error reporter to report problems.
-   */
-  public BuildConfig(
-      FederateInstance federate, FederationFileConfig fileConfig, MessageReporter messageReporter) {
-    this.messageReporter = messageReporter;
-    this.federate = federate;
-    this.fileConfig = fileConfig;
-  }
+    /**
+     * Create a new build configuration.
+     *
+     * @param federate The federate that this configuration applies to.
+     * @param fileConfig The file configuration of the federation that the federate belongs to.
+     * @param messageReporter An error reporter to report problems.
+     */
+    public BuildConfig(FederateInstance federate, FederationFileConfig fileConfig, MessageReporter messageReporter) {
+        this.messageReporter = messageReporter;
+        this.federate = federate;
+        this.fileConfig = fileConfig;
+    }
 
-  /** Return the compile command for the federate that this build configuration belongs to. */
-  public String compileCommand() {
-    throw new UnsupportedOperationException();
-  }
+    public String compileCommand() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Return the command that will execute the federate that this build configuration belongs to
-   * locally, assuming that the current directory is the top-level project folder.
-   */
-  public abstract String localExecuteCommand();
+    /**
+     * Return the command that will execute the federate that this build configuration belongs to
+     * locally, assuming that the current directory is the top-level project folder.
+     */
+    public abstract String localExecuteCommand();
 }

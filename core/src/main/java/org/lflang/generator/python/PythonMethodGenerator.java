@@ -14,30 +14,18 @@ import org.lflang.lf.Reactor;
  */
 public class PythonMethodGenerator {
 
-  /** Generate a Python method definition for `method`. */
-  public static String generateMethod(Method method) {
-    return String.join(
-        "\n",
-        "# Implementation of method " + method.getName() + "().",
-        "def " + method.getName() + "(self, " + generateMethodArgumentList(method) + "):",
-        ASTUtils.toText(method.getCode()).indent(4));
-  }
+    public static String generateMethod(Method method) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Generate methods for a reactor class.
-   *
-   * @param reactor The reactor.
-   */
-  public static String generateMethods(Reactor reactor) {
-    return ASTUtils.allMethods(reactor).stream()
-        .map(m -> generateMethod(m))
-        .collect(Collectors.joining());
-  }
+    public static String generateMethods(Reactor reactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Generate a list of arguments for `method` delimited with ', '. */
-  private static String generateMethodArgumentList(Method method) {
-    return String.join(
-        ", ",
-        method.getArguments().stream().map(MethodArgument::getName).collect(Collectors.toList()));
-  }
+    /**
+     * Generate a list of arguments for `method` delimited with ', '.
+     */
+    private static String generateMethodArgumentList(Method method) {
+        return String.join(", ", method.getArguments().stream().map(MethodArgument::getName).collect(Collectors.toList()));
+    }
 }

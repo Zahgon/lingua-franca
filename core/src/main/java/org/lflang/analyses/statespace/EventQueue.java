@@ -8,14 +8,8 @@ import java.util.PriorityQueue;
  */
 public class EventQueue extends PriorityQueue<Event> {
 
-  /**
-   * Modify the original add() by enforcing uniqueness. There cannot be duplicate events in the
-   * event queue.
-   */
-  @Override
-  public boolean add(Event e) {
-    if (this.contains(e)) return false;
-    super.add(e);
-    return true;
-  }
+    @Override
+    public boolean add(Event e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

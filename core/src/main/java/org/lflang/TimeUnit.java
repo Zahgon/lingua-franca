@@ -21,7 +21,6 @@
  * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
 package org.lflang;
 
 import java.util.Arrays;
@@ -37,94 +36,87 @@ import java.util.stream.Collectors;
  * @author Clément Fournier, TU Dresden, INSA Rennes
  */
 public enum TimeUnit {
-  /** Nanoseconds. */
-  NANO("nsec", "ns", "nsecs"),
-  /** Microseconds. */
-  MICRO("usec", "us", "usecs"),
-  /** Milliseconds. */
-  MILLI("msec", "ms", "msecs"),
-  /** Seconds. */
-  SECOND("sec", "s", "secs", "second", "seconds"),
-  /** Minute. */
-  // NOTE: Do not use MIN as the first entry. Common macro for minimum.
-  MINUTE("minute", "min", "mins", "minutes"),
-  /** Hour. */
-  HOUR("hour", "h", "hours"),
-  /** Day. */
-  DAY("day", "d", "days"),
-  WEEK("week", "wk", "weeks"),
-  ;
 
-  private final Set<String> allNames;
-  private final String canonicalName;
-  private final String siName;
+    /**
+     * Nanoseconds.
+     */
+    NANO("nsec", "ns", "nsecs"),
+    /**
+     * Microseconds.
+     */
+    MICRO("usec", "us", "usecs"),
+    /**
+     * Milliseconds.
+     */
+    MILLI("msec", "ms", "msecs"),
+    /**
+     * Seconds.
+     */
+    SECOND("sec", "s", "secs", "second", "seconds"),
+    /**
+     * Minute.
+     */
+    // NOTE: Do not use MIN as the first entry. Common macro for minimum.
+    MINUTE("minute", "min", "mins", "minutes"),
+    /**
+     * Hour.
+     */
+    HOUR("hour", "h", "hours"),
+    /**
+     * Day.
+     */
+    DAY("day", "d", "days"),
+    WEEK("week", "wk", "weeks");
 
-  /**
-   * Construct a time unit.
-   *
-   * @param canonicalName The name used in the generated code for the unit.
-   * @param siName The SI unit name, if there is one, and otherwise a short name.
-   * @param aliases Any number of alternative names for the unit.
-   */
-  TimeUnit(String canonicalName, String siName, String... aliases) {
-    this.canonicalName = canonicalName;
-    this.siName = siName;
-    var all = new LinkedHashSet<String>();
-    all.add(canonicalName);
-    all.add(siName);
-    all.addAll(Arrays.asList(aliases));
-    this.allNames = all;
-  }
+    private final Set<String> allNames;
 
-  /** Returns the name that is preferred when displaying this unit. */
-  public String getCanonicalName() {
-    return canonicalName;
-  }
+    private final String canonicalName;
 
-  /** Returns the name that is preferred when displaying this unit. */
-  public static String staticGetCanonicalName(TimeUnit unit) {
-    if (unit == null) {
-      return null;
+    private final String siName;
+
+    /**
+     * Construct a time unit.
+     *
+     * @param canonicalName The name used in the generated code for the unit.
+     * @param siName The SI unit name, if there is one, and otherwise a short name.
+     * @param aliases Any number of alternative names for the unit.
+     */
+    TimeUnit(String canonicalName, String siName, String... aliases) {
+        this.canonicalName = canonicalName;
+        this.siName = siName;
+        var all = new LinkedHashSet<String>();
+        all.add(canonicalName);
+        all.add(siName);
+        all.addAll(Arrays.asList(aliases));
+        this.allNames = all;
     }
-    return unit.getCanonicalName();
-  }
 
-  /** Returns true if the given name is one of the aliases of this unit. */
-  public boolean hasAlias(String name) {
-    return allNames.contains(name);
-  }
-
-  /**
-   * Returns the constant corresponding to the given name. The comparison is case-sensitive.
-   *
-   * @return Null if the parameter is null, otherwise a non-null constant
-   * @throws IllegalArgumentException If the name doesn't correspond to any constant
-   */
-  public static TimeUnit fromName(String name) {
-    if (name == null) {
-      return null;
+    public String getCanonicalName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Arrays.stream(values())
-        .filter(it -> it.hasAlias(name))
-        .findFirst()
-        .orElseThrow(() -> new IllegalArgumentException("invalid name '" + name + "'"));
-  }
 
-  /** Returns true if the parameter is null, or it is the alias of a valid time unit. */
-  public static boolean isValidUnit(String name) {
-    if (name == null) {
-      return false;
+    public static String staticGetCanonicalName(TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Arrays.stream(values()).anyMatch(it -> it.hasAlias(name));
-  }
 
-  /** Returns a list of all possible aliases for time values. */
-  public static List<String> list() {
-    return Arrays.stream(values()).flatMap(it -> it.allNames.stream()).collect(Collectors.toList());
-  }
+    public boolean hasAlias(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return this.siName;
-  }
+    public static TimeUnit fromName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static boolean isValidUnit(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static List<String> list() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

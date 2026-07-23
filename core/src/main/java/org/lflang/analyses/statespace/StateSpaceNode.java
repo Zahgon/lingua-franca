@@ -8,94 +8,68 @@ import org.lflang.TimeValue;
 import org.lflang.generator.ReactionInstance;
 import org.lflang.generator.TriggerInstance;
 
-/** A node in the state space diagram representing a step in the execution of an LF program. */
+/**
+ * A node in the state space diagram representing a step in the execution of an LF program.
+ */
 public class StateSpaceNode {
 
-  private int index; // Set in StateSpaceDiagram.java
-  private Tag tag;
-  private TimeValue time; // Readable representation of tag.timestamp
-  private Set<ReactionInstance> reactionsInvoked;
-  private ArrayList<Event> eventQcopy; // A snapshot of the eventQ represented as an ArrayList
+    // Set in StateSpaceDiagram.java
+    private int index;
 
-  public StateSpaceNode(
-      Tag tag, Set<ReactionInstance> reactionsInvoked, ArrayList<Event> eventQcopy) {
-    this.tag = tag;
-    this.eventQcopy = eventQcopy;
-    this.reactionsInvoked = reactionsInvoked;
-    this.time = TimeValue.fromNanoSeconds(tag.timestamp);
-  }
+    private Tag tag;
 
-  /** Two methods for pretty printing */
-  public void display() {
-    System.out.println("(" + this.time + ", " + reactionsInvoked + ", " + eventQcopy + ")");
-  }
+    // Readable representation of tag.timestamp
+    private TimeValue time;
 
-  public String toString() {
-    return "(" + this.time + ", " + reactionsInvoked + ", " + eventQcopy + ")";
-  }
+    private Set<ReactionInstance> reactionsInvoked;
 
-  /**
-   * Generate hash for the node. This hash function is used for checking whether two nodes are
-   * analogous, meaning that 1) they have the same reactions invoked at their tags, 2) the queued
-   * events have the same triggers, and 3) the time offsets between future events' tags of one node
-   * and its tag are the same as the time offsets between future events' tags of the other node and
-   * the other node's tag. The hash() method is not meant to replace the hashCode() method because
-   * doing so changes the way nodes are inserted in the state space diagram.
-   */
-  public int hash() {
-    // Initial value
-    int result = 17;
+    // A snapshot of the eventQ represented as an ArrayList
+    private ArrayList<Event> eventQcopy;
 
-    // Generate hash for the reactions invoked.
-    result = 31 * result + reactionsInvoked.hashCode();
+    public StateSpaceNode(Tag tag, Set<ReactionInstance> reactionsInvoked, ArrayList<Event> eventQcopy) {
+        this.tag = tag;
+        this.eventQcopy = eventQcopy;
+        this.reactionsInvoked = reactionsInvoked;
+        this.time = TimeValue.fromNanoSeconds(tag.timestamp);
+    }
 
-    // Generate hash for the triggers in the queued events.
-    List<String> eventNames =
-        this.eventQcopy.stream()
-            .map(Event::getTrigger)
-            .map(TriggerInstance::getFullName)
-            .collect(Collectors.toList());
-    result = 31 * result + eventNames.hashCode();
+    public void display() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Generate hash for a list of time differences between future events' tags and
-    // the current tag.
-    List<Long> timeDiff =
-        this.eventQcopy.stream()
-            .map(
-                e -> {
-                  return e.getTag().timestamp - this.tag.timestamp;
-                })
-            .collect(Collectors.toList());
-    result = 31 * result + timeDiff.hashCode();
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return result;
-  }
+    public int hash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public int getIndex() {
-    return index;
-  }
+    public int getIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setIndex(int i) {
-    index = i;
-  }
+    public void setIndex(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Tag getTag() {
-    return tag;
-  }
+    public Tag getTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public TimeValue getTime() {
-    return time;
-  }
+    public TimeValue getTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Set<ReactionInstance> getReactionsInvoked() {
-    return reactionsInvoked;
-  }
+    public Set<ReactionInstance> getReactionsInvoked() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public ArrayList<Event> getEventQcopy() {
-    return eventQcopy;
-  }
+    public ArrayList<Event> getEventQcopy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setEventQcopy(ArrayList<Event> list) {
-    eventQcopy = list;
-  }
+    public void setEventQcopy(ArrayList<Event> list) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

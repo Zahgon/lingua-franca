@@ -10,29 +10,39 @@ import org.lflang.generator.ReactorInstance;
  * @ingroup Generator
  */
 public class CEnclaveInstance {
-  public int numIsPresentFields = 0;
-  public int numStartupReactions = 0;
-  public int numShutdownReactions = 0;
-  public int numTimerTriggers = 0;
-  public int numResetReactions = 0;
-  public int numWorkers = 0;
-  public int numModalReactors = 0;
-  public int numModalResetStates = 0;
-  public int numWatchdogs = 0;
 
-  public String getId() {
-    return instance.uniqueID();
-  }
+    public int numIsPresentFields = 0;
 
-  public ReactorInstance getReactorInstance() {
-    return instance;
-  }
+    public int numStartupReactions = 0;
 
-  public String traceFileName = null;
-  private ReactorInstance instance;
+    public int numShutdownReactions = 0;
 
-  public CEnclaveInstance(ReactorInstance inst, int numWorkers) {
-    instance = inst;
-    this.numWorkers = numWorkers;
-  }
+    public int numTimerTriggers = 0;
+
+    public int numResetReactions = 0;
+
+    public int numWorkers = 0;
+
+    public int numModalReactors = 0;
+
+    public int numModalResetStates = 0;
+
+    public int numWatchdogs = 0;
+
+    public String getId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReactorInstance getReactorInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String traceFileName = null;
+
+    private ReactorInstance instance;
+
+    public CEnclaveInstance(ReactorInstance inst, int numWorkers) {
+        instance = inst;
+        this.numWorkers = numWorkers;
+    }
 }

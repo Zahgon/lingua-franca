@@ -17,57 +17,42 @@ import org.lflang.generator.Range;
  */
 public class LineAdjustingMessageReporter implements MessageReporter {
 
-  private final MessageReporter parent;
-  private final Map<Path, CodeMap> codeMapMap;
+    private final MessageReporter parent;
 
-  public LineAdjustingMessageReporter(MessageReporter parent, Map<Path, CodeMap> codeMapMap) {
-    this.parent = parent;
-    this.codeMapMap = codeMapMap;
-  }
+    private final Map<Path, CodeMap> codeMapMap;
 
-  @Override
-  public Stage2 at(EObject node, EStructuralFeature feature) {
-    return parent.at(node, feature);
-  }
-
-  @Override
-  public Stage2 at(EObject node) {
-    return parent.at(node);
-  }
-
-  @Override
-  public Stage2 nowhere() {
-    return parent.nowhere();
-  }
-
-  @Override
-  public Stage2 at(Path file, int line) {
-    // encompass the whole line
-    var endOfLine = Position.fromOneBased(line, Integer.MAX_VALUE);
-    var startOfLine = Position.fromOneBased(line, 1);
-    return at(file, new Range(startOfLine, endOfLine));
-  }
-
-  @Override
-  public Stage2 at(Path file, Range range) {
-    if (codeMapMap.containsKey(file)) {
-      var relevantMap = codeMapMap.get(file);
-      for (Path lfSource : relevantMap.lfSourcePaths()) {
-        var adjustedRange = relevantMap.adjusted(lfSource, range);
-        adjustedRange =
-            new Range(
-                adjustedRange.getStartInclusive().equals(Position.ORIGIN)
-                    ? Position.fromZeroBased(adjustedRange.getEndExclusive().getZeroBasedLine(), 0)
-                    : adjustedRange.getStartInclusive(),
-                adjustedRange.getEndExclusive());
-        return parent.at(lfSource, adjustedRange);
-      }
+    public LineAdjustingMessageReporter(MessageReporter parent, Map<Path, CodeMap> codeMapMap) {
+        this.parent = parent;
+        this.codeMapMap = codeMapMap;
     }
-    return nowhere();
-  }
 
-  @Override
-  public boolean getErrorsOccurred() {
-    return parent.getErrorsOccurred();
-  }
+    @Override
+    public Stage2 at(EObject node, EStructuralFeature feature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Stage2 at(EObject node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Stage2 nowhere() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Stage2 at(Path file, int line) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Stage2 at(Path file, Range range) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean getErrorsOccurred() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

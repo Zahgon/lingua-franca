@@ -23,132 +23,89 @@ import org.lflang.util.FileUtil;
  */
 public class FederationFileConfig extends FileConfig {
 
-  public FederationFileConfig(Resource resource, Path srcGenBasePath, boolean useHierarchicalBin)
-      throws IOException {
-    super(resource, srcGenBasePath, useHierarchicalBin);
-  }
-
-  public FederationFileConfig(FileConfig fileConfig) throws IOException {
-    super(fileConfig.resource, fileConfig.getSrcGenBasePath(), fileConfig.useHierarchicalBin);
-  }
-
-  /**
-   * Return the path to the root of a LF project generated on the basis of a federated LF program
-   * currently under compilation.
-   */
-  public Path getGenPath() {
-    return srcPkgPath.resolve("fed-gen").resolve(name);
-  }
-
-  /** Return the path for storing generated LF sources that jointly constitute a federation. */
-  public Path getSrcPath() {
-    return getGenPath().resolve("src");
-  }
-
-  /**
-   * The directory in which to put the generated sources. This takes into account the location of
-   * the source file relative to the package root. Specifically, if the source file is x/y/Z.lf
-   * relative to the package root, then the generated sources will be put in x/y/Z relative to
-   * srcGenBasePath.
-   */
-  @Override
-  public Path getSrcGenPath() {
-    return getGenPath().resolve("src-gen");
-  }
-
-  /** The directory in which to put a copy of reactor-c for compiling a RTI for this federation. */
-  public Path getRtiSrcGenPath() {
-    return getSrcGenPath().resolve("RTI");
-  }
-
-  /** The path to the RTI binary that is compiled for this federation. */
-  public Path getRtiBinPath() {
-    return getFedBinPath().resolve("RTI");
-  }
-
-  /**
-   * Return the path to the root of a LF project generated on the basis of a federated LF program
-   * currently under compilation.
-   */
-  public Path getFedGenPath() {
-    return srcPkgPath.resolve("fed-gen").resolve(this.name);
-  }
-
-  /** Return the path to the directory in which the executables of compiled federates are stored. */
-  public Path getFedBinPath() {
-    return getFedGenPath().resolve("bin");
-  }
-
-  @Override
-  public void doClean() throws IOException {
-    super.doClean();
-    FileUtil.deleteDirectory(this.getFedGenPath());
-  }
-
-  /**
-   * Relativize target properties that involve paths like files and cmake-include to be relative to
-   * the generated .lf file for the federate.
-   */
-  public void relativizePaths(FederateTargetConfig targetConfig) {
-    List.of(
-            ProtobufsProperty.INSTANCE,
-            FilesProperty.INSTANCE,
-            CmakeIncludeProperty.INSTANCE,
-            CmakeInitIncludeProperty.INSTANCE)
-        .forEach(
-            p -> {
-              if (targetConfig.isSet(p)) {
-                p.override(targetConfig, relativizePathList(targetConfig.get(p)));
-              }
-            });
-
-    // Handle TracePluginProperty separately since it uses TracePluginSpec, not List<String>.
-    if (targetConfig.isSet(TracePluginProperty.INSTANCE)) {
-      var spec = targetConfig.get(TracePluginProperty.INSTANCE);
-      if (spec != null && spec.paths != null && !spec.paths.isBlank()) {
-        spec.paths = relativizeSemicolonSeparatedPaths(spec.paths);
-        TracePluginProperty.INSTANCE.override(targetConfig, spec);
-      }
+    public FederationFileConfig(Resource resource, Path srcGenBasePath, boolean useHierarchicalBin) throws IOException {
+        super(resource, srcGenBasePath, useHierarchicalBin);
     }
-  }
 
-  /**
-   * Relativize each segment of a semicolon-separated path list (CMake list syntax).
-   *
-   * @param cmakePathList Semicolon-separated paths to relativize.
-   */
-  private String relativizeSemicolonSeparatedPaths(String cmakePathList) {
-    String[] segments = cmakePathList.split(";");
-    List<String> result = new ArrayList<>();
-    for (String segment : segments) {
-      result.add(relativizePath(Paths.get(segment.trim())));
+    public FederationFileConfig(FileConfig fileConfig) throws IOException {
+        super(fileConfig.resource, fileConfig.getSrcGenBasePath(), fileConfig.useHierarchicalBin);
     }
-    return String.join(";", result);
-  }
 
-  /**
-   * Relativize each path in the given list.
-   *
-   * @param paths The paths to relativize.
-   */
-  private List<String> relativizePathList(List<String> paths) {
-    List<String> tempList = new ArrayList<>();
-    paths.forEach(f -> tempList.add(relativizePath(Paths.get(f))));
-    return tempList;
-  }
-
-  /**
-   * Relativize a single path, but only if it points to a local resource in the project (i.e., not
-   * on the class path).
-   *
-   * @param path The path to relativize.
-   */
-  private String relativizePath(Path path) {
-    if (FileUtil.findInPackage(path, this) == null) {
-      return String.valueOf(path);
-    } else {
-      Path resolvedPath = this.srcPath.resolve(path).toAbsolutePath();
-      return this.getSrcPath().relativize(resolvedPath).toString();
+    public Path getGenPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public Path getSrcPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Path getSrcGenPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Path getRtiSrcGenPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Path getRtiBinPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Path getFedGenPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Path getFedBinPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void doClean() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void relativizePaths(FederateTargetConfig targetConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Relativize each segment of a semicolon-separated path list (CMake list syntax).
+     *
+     * @param cmakePathList Semicolon-separated paths to relativize.
+     */
+    private String relativizeSemicolonSeparatedPaths(String cmakePathList) {
+        String[] segments = cmakePathList.split(";");
+        List<String> result = new ArrayList<>();
+        for (String segment : segments) {
+            result.add(relativizePath(Paths.get(segment.trim())));
+        }
+        return String.join(";", result);
+    }
+
+    /**
+     * Relativize each path in the given list.
+     *
+     * @param paths The paths to relativize.
+     */
+    private List<String> relativizePathList(List<String> paths) {
+        List<String> tempList = new ArrayList<>();
+        paths.forEach(f -> tempList.add(relativizePath(Paths.get(f))));
+        return tempList;
+    }
+
+    /**
+     * Relativize a single path, but only if it points to a local resource in the project (i.e., not
+     * on the class path).
+     *
+     * @param path The path to relativize.
+     */
+    private String relativizePath(Path path) {
+        if (FileUtil.findInPackage(path, this) == null) {
+            return String.valueOf(path);
+        } else {
+            Path resolvedPath = this.srcPath.resolve(path).toAbsolutePath();
+            return this.getSrcPath().relativize(resolvedPath).toString();
+        }
+    }
 }

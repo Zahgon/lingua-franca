@@ -5,452 +5,506 @@ import java.util.List;
 
 public class CAst {
 
-  public static class AstNode implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitAstNode(this);
-    }
+    public static class AstNode implements Visitable {
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitAstNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static class AstNodeUnary extends AstNode implements Visitable {
-    public AstNode child;
+    public static class AstNodeUnary extends AstNode implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitAstNodeUnary(this);
-    }
+        public AstNode child;
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitAstNodeUnary(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static class AstNodeBinary extends AstNode implements Visitable {
-    public AstNode left;
-    public AstNode right;
+    public static class AstNodeBinary extends AstNode implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitAstNodeBinary(this);
-    }
+        public AstNode left;
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitAstNodeBinary(this, nodeList);
-    }
-  }
+        public AstNode right;
 
-  /** An AST node class that can have a list of child nodes with arbitrary length */
-  public static class AstNodeDynamic extends AstNode implements Visitable {
-    public ArrayList<AstNode> children = new ArrayList<>();
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitAstNodeDynamic(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitAstNodeDynamic(this, nodeList);
-    }
-  }
+    /**
+     * An AST node class that can have a list of child nodes with arbitrary length
+     */
+    public static class AstNodeDynamic extends AstNode implements Visitable {
 
-  public static class AssignmentNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitAssignmentNode(this);
-    }
+        public ArrayList<AstNode> children = new ArrayList<>();
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitAssignmentNode(this, nodeList);
-    }
-  }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  /** AST node for an IF block. The left node is the condition. The right node is the IF body. */
-  public static class IfBlockNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitIfBlockNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitIfBlockNode(this, nodeList);
-    }
-  }
+    public static class AssignmentNode extends AstNodeBinary implements Visitable {
 
-  /**
-   * AST node for the body of an IF block. The left node is the THEN branch. The right node is the
-   * ELSE branch.
-   */
-  public static class IfBodyNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitIfBodyNode(this);
-    }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitIfBodyNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static class LiteralNode extends AstNode implements Visitable {
-    public String literal;
+    /**
+     * AST node for an IF block. The left node is the condition. The right node is the IF body.
+     */
+    public static class IfBlockNode extends AstNodeBinary implements Visitable {
 
-    public LiteralNode(String literal) {
-      super();
-      this.literal = literal;
-    }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitLiteralNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitLiteralNode(this, nodeList);
-    }
-  }
+    /**
+     * AST node for the body of an IF block. The left node is the THEN branch. The right node is the
+     * ELSE branch.
+     */
+    public static class IfBodyNode extends AstNodeBinary implements Visitable {
 
-  public static class LogicalNotNode extends AstNodeUnary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitLogicalNotNode(this);
-    }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitLogicalNotNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static class LogicalAndNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitLogicalAndNode(this);
-    }
+    public static class LiteralNode extends AstNode implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitLogicalAndNode(this, nodeList);
-    }
-  }
+        public String literal;
 
-  public static class LogicalOrNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitLogicalOrNode(this);
-    }
+        public LiteralNode(String literal) {
+            super();
+            this.literal = literal;
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitLogicalOrNode(this, nodeList);
-    }
-  }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  /** An Ast node that indicates the code represented by this node is unanalyzable. */
-  public static class OpaqueNode extends AstNode implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitOpaqueNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitOpaqueNode(this, nodeList);
-    }
-  }
+    public static class LogicalNotNode extends AstNodeUnary implements Visitable {
 
-  public static class StatementSequenceNode extends AstNodeDynamic implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitStatementSequenceNode(this);
-    }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitStatementSequenceNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static class VariableNode extends AstNode implements Visitable {
-    public enum Type {
-      UNKNOWN,
-      INT,
-      BOOLEAN
-    }
+    public static class LogicalAndNode extends AstNodeBinary implements Visitable {
 
-    public Type type;
-    public String name;
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public VariableNode(String name) {
-      super();
-      this.type = Type.UNKNOWN;
-      this.name = name;
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    public VariableNode(Type type, String name) {
-      super();
-      this.type = type;
-      this.name = name;
-    }
+    public static class LogicalOrNode extends AstNodeBinary implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitVariableNode(this);
-    }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitVariableNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  /** Arithmetic operations */
-  public static class AdditionNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitAdditionNode(this);
-    }
+    /**
+     * An Ast node that indicates the code represented by this node is unanalyzable.
+     */
+    public static class OpaqueNode extends AstNode implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitAdditionNode(this, nodeList);
-    }
-  }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  public static class SubtractionNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitSubtractionNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitSubtractionNode(this, nodeList);
-    }
-  }
+    public static class StatementSequenceNode extends AstNodeDynamic implements Visitable {
 
-  public static class MultiplicationNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitMultiplicationNode(this);
-    }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitMultiplicationNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static class DivisionNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitDivisionNode(this);
-    }
+    public static class VariableNode extends AstNode implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitDivisionNode(this, nodeList);
-    }
-  }
+        public enum Type {
 
-  /** Comparison operators */
-  public static class EqualNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitEqualNode(this);
-    }
+            UNKNOWN, INT, BOOLEAN
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitEqualNode(this, nodeList);
-    }
-  }
+        public Type type;
 
-  public static class NotEqualNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitNotEqualNode(this);
-    }
+        public String name;
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitNotEqualNode(this, nodeList);
-    }
-  }
+        public VariableNode(String name) {
+            super();
+            this.type = Type.UNKNOWN;
+            this.name = name;
+        }
 
-  public static class NegativeNode extends AstNodeUnary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitNegativeNode(this);
-    }
+        public VariableNode(Type type, String name) {
+            super();
+            this.type = type;
+            this.name = name;
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitNegativeNode(this, nodeList);
-    }
-  }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  public static class LessThanNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitLessThanNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitLessThanNode(this, nodeList);
-    }
-  }
+    /**
+     * Arithmetic operations
+     */
+    public static class AdditionNode extends AstNodeBinary implements Visitable {
 
-  public static class LessEqualNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitLessEqualNode(this);
-    }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitLessEqualNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static class GreaterThanNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitGreaterThanNode(this);
-    }
+    public static class SubtractionNode extends AstNodeBinary implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitGreaterThanNode(this, nodeList);
-    }
-  }
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  public static class GreaterEqualNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitGreaterEqualNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitGreaterEqualNode(this, nodeList);
-    }
-  }
+    public static class MultiplicationNode extends AstNodeBinary implements Visitable {
 
-  /** LF built-in operations */
-  /**
-   * AST node for an lf_set call. The left child is the port being set. The right node is the value
-   * of the port.
-   */
-  public static class SetPortNode extends AstNodeBinary implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitSetPortNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
+
+    public static class DivisionNode extends AstNodeBinary implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitSetPortNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    /**
+     * Comparison operators
+     */
+    public static class EqualNode extends AstNodeBinary implements Visitable {
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  /** AST node for a `lf_schedule(action, additional_delay)` call. */
-  public static class ScheduleActionNode extends AstNodeDynamic implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitScheduleActionNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitScheduleActionNode(this, nodeList);
+    public static class NotEqualNode extends AstNodeBinary implements Visitable {
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    public static class NegativeNode extends AstNodeUnary implements Visitable {
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  /** AST node for a `lf_schedule_int(action, additional_delay, integer)` call. */
-  public static class ScheduleActionIntNode extends AstNodeDynamic implements Visitable {
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitScheduleActionIntNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitScheduleActionIntNode(this, nodeList);
+    public static class LessThanNode extends AstNodeBinary implements Visitable {
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  /**
-   * Handle state variables appearing as `self-><name>`. If the state variable appears on both sides
-   * of an assignment, such as `self-><name> = self-><name> + 1`, then `self-><name>` on the RHS is
-   * marked as a "previous state" with `prev` set to true.
-   */
-  public static class StateVarNode extends AstNode implements Visitable {
-    public String name;
-    public boolean prev = false; // By default, this is not a previous state.
+    public static class LessEqualNode extends AstNodeBinary implements Visitable {
 
-    public StateVarNode(String name) {
-      this.name = name;
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
+
+    public static class GreaterThanNode extends AstNodeBinary implements Visitable {
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitStateVarNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitStateVarNode(this, nodeList);
+    public static class GreaterEqualNode extends AstNodeBinary implements Visitable {
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  /** Handle trigger values appearing as `<name>->value` */
-  public static class TriggerValueNode extends AstNode implements Visitable {
-    public String name;
+    /**
+     * LF built-in operations
+     */
+    /**
+     * AST node for an lf_set call. The left child is the port being set. The right node is the value
+     * of the port.
+     */
+    public static class SetPortNode extends AstNodeBinary implements Visitable {
 
-    public TriggerValueNode(String name) {
-      this.name = name;
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
+
+    /**
+     * AST node for a `lf_schedule(action, additional_delay)` call.
+     */
+    public static class ScheduleActionNode extends AstNodeDynamic implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitTriggerValueNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
+
+    /**
+     * AST node for a `lf_schedule_int(action, additional_delay, integer)` call.
+     */
+    public static class ScheduleActionIntNode extends AstNodeDynamic implements Visitable {
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitTriggerValueNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    /**
+     * Handle state variables appearing as `self-><name>`. If the state variable appears on both sides
+     * of an assignment, such as `self-><name> = self-><name> + 1`, then `self-><name>` on the RHS is
+     * marked as a "previous state" with `prev` set to true.
+     */
+    public static class StateVarNode extends AstNode implements Visitable {
+
+        public String name;
 
-  /** Handle trigger presence appearing as `<name>->is_present` */
-  public static class TriggerIsPresentNode extends AstNode implements Visitable {
-    public String name;
+        // By default, this is not a previous state.
+        public boolean prev = false;
 
-    public TriggerIsPresentNode(String name) {
-      this.name = name;
+        public StateVarNode(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
+
+    /**
+     * Handle trigger values appearing as `<name>->value`
+     */
+    public static class TriggerValueNode extends AstNode implements Visitable {
+
+        public String name;
+
+        public TriggerValueNode(String name) {
+            this.name = name;
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor) {
-      return ((CAstVisitor<? extends T>) visitor).visitTriggerIsPresentNode(this);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
+
+    /**
+     * Handle trigger presence appearing as `<name>->is_present`
+     */
+    public static class TriggerIsPresentNode extends AstNode implements Visitable {
+
+        public String name;
+
+        public TriggerIsPresentNode(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
-      return ((CAstVisitor<? extends T>) visitor).visitTriggerIsPresentNode(this, nodeList);
+        @Override
+        public <T> T accept(AstVisitor<? extends T> visitor, List<AstNode> nodeList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

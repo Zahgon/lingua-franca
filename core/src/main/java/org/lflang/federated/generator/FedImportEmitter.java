@@ -20,49 +20,9 @@ import org.lflang.util.ImportUtil;
  */
 public class FedImportEmitter {
 
-  private static final Set<Import> visitedImports = new HashSet<>();
+    private static final Set<Import> visitedImports = new HashSet<>();
 
-  /** Generate import statements for `federate`. */
-  String generateImports(FederateInstance federate, FederationFileConfig fileConfig) {
-    var imports =
-        ((Model) federate.instantiation.eContainer().eContainer())
-            .getImports().stream().filter(federate::references).toList();
-
-    // Transform the URIs
-    imports.stream()
-        .filter(i -> !visitedImports.contains(i))
-        .forEach(
-            i -> {
-              visitedImports.add(i);
-              Path importPath =
-                  fileConfig
-                      .srcPath
-                      .resolve(
-                          i.getImportURI() != null
-                              ? Paths.get(i.getImportURI())
-                              : ImportUtil.buildPackageURIfromSrc(
-                                  i.getImportPackage(), fileConfig.srcPath.toString()))
-                      .toAbsolutePath();
-              i.setImportURI(
-                  fileConfig.getSrcPath().relativize(importPath).toString().replace('\\', '/'));
-            });
-
-    var importStatements = new CodeBuilder();
-
-    // Add import statements needed for the ordinary functionality of the federate
-    importStatements.pr(
-        imports.stream()
-            .map(
-                i -> {
-                  var new_import = EcoreUtil.copy(i);
-                  new_import
-                      .getReactorClasses()
-                      .removeIf(importedReactor -> !federate.references(importedReactor));
-                  return new_import;
-                })
-            .map(FormattingUtil.renderer(federate.targetConfig.target))
-            .collect(Collectors.joining("\n")));
-
-    return importStatements.getCode();
-  }
+    String generateImports(FederateInstance federate, FederationFileConfig fileConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

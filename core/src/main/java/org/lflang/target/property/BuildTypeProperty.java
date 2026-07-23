@@ -12,35 +12,37 @@ import org.lflang.target.property.type.BuildTypeType.BuildType;
  */
 public final class BuildTypeProperty extends TargetProperty<BuildType, BuildTypeType> {
 
-  /** Singleton target property instance. */
-  public static final BuildTypeProperty INSTANCE = new BuildTypeProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final BuildTypeProperty INSTANCE = new BuildTypeProperty();
 
-  private BuildTypeProperty() {
-    super(new BuildTypeType());
-  }
+    private BuildTypeProperty() {
+        super(new BuildTypeType());
+    }
 
-  @Override
-  public Element toAstElement(BuildType value) {
-    return ASTUtils.toElement(value.toString());
-  }
+    @Override
+    public Element toAstElement(BuildType value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BuildType initialValue() {
-    return BuildType.DEBUG;
-  }
+    @Override
+    public BuildType initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BuildType fromAst(Element node, MessageReporter reporter) {
-    return fromString(ASTUtils.elementToSingleString(node), reporter);
-  }
+    @Override
+    public BuildType fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected BuildType fromString(String string, MessageReporter reporter) {
-    return this.type.forName(string);
-  }
+    @Override
+    protected BuildType fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "build-type";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

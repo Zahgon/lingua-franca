@@ -11,13 +11,12 @@ import org.lflang.federated.generator.FederationFileConfig;
  */
 public class PyBuildConfig extends BuildConfig {
 
-  public PyBuildConfig(
-      FederateInstance federate, FederationFileConfig fileConfig, MessageReporter messageReporter) {
-    super(federate, fileConfig, messageReporter);
-  }
+    public PyBuildConfig(FederateInstance federate, FederationFileConfig fileConfig, MessageReporter messageReporter) {
+        super(federate, fileConfig, messageReporter);
+    }
 
-  @Override
-  public String localExecuteCommand() {
-    return fileConfig.getFedBinPath().resolve(federate.name) + " -i $FEDERATION_ID";
-  }
+    @Override
+    public String localExecuteCommand() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

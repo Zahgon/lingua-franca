@@ -31,123 +31,43 @@ import org.lflang.diagram.synthesis.styles.LinguaFrancaShapeExtensions;
  */
 public class ReactorPortAdjustment implements IStyleModifier {
 
-  public static final String ID =
-      "org.lflang.diagram.synthesis.postprocessor.ReactorPortAdjustment";
+    public static final String ID = "org.lflang.diagram.synthesis.postprocessor.ReactorPortAdjustment";
 
-  /** INTERNAL property to mark node as flipped. */
-  public static final Property<Boolean> FLIPPED =
-      new Property<>("org.lflang.diagram.synthesis.postprocessor.reactor.ports.flipped", false);
+    /**
+     * INTERNAL property to mark node as flipped.
+     */
+    public static final Property<Boolean> FLIPPED = new Property<>("org.lflang.diagram.synthesis.postprocessor.reactor.ports.flipped", false);
 
-  @Inject @Extension private LinguaFrancaShapeExtensions _linguaFrancaShapeExtensions;
-  @Extension private KGraphFactory _kGraphFactory = KGraphFactory.eINSTANCE;
-  private static KRenderingFactory _kRenderingFactory = KRenderingFactory.eINSTANCE;
+    @Inject
+    @Extension
+    private LinguaFrancaShapeExtensions _linguaFrancaShapeExtensions;
 
-  /** Register this modifier on a reaction rendering. */
-  public static void apply(KNode node, List<KRendering> renderings) {
-    var rendering = renderings.get(0); // Get first in bank
-    // Add modifier that fixes port positions such that edges are properly attached to the shape
-    var invisible = _kRenderingFactory.createKRotation();
-    // make it ineffective (just for purpose of holding modifier)
-    invisible.setRotation(0);
-    // Add modifier to receive callback after layout
-    invisible.setModifierId(ID);
-    rendering.getStyles().add(invisible);
-  }
+    @Extension
+    private KGraphFactory _kGraphFactory = KGraphFactory.eINSTANCE;
 
-  public ReactorPortAdjustment() {
-    // Inject extension
-    if (_linguaFrancaShapeExtensions == null) {
-      var injector =
-          Guice.createInjector(
-              new com.google.inject.Module() {
+    private static KRenderingFactory _kRenderingFactory = KRenderingFactory.eINSTANCE;
+
+    public static void apply(KNode node, List<KRendering> renderings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReactorPortAdjustment() {
+        // Inject extension
+        if (_linguaFrancaShapeExtensions == null) {
+            var injector = Guice.createInjector(new com.google.inject.Module() {
+
                 // This Module is created to satisfy ViewSynthesisShared scope of used
                 // synthesis-extensions
                 public void configure(Binder binder) {
-                  binder.bindScope(ViewSynthesisShared.class, Scopes.SINGLETON);
-                  binder
-                      .bind(new TypeLiteral<AbstractDiagramSynthesis<?>>() {})
-                      .toInstance(new LinguaFrancaSynthesis());
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
-              });
-      _linguaFrancaShapeExtensions = injector.getInstance(LinguaFrancaShapeExtensions.class);
+            });
+            _linguaFrancaShapeExtensions = injector.getInstance(LinguaFrancaShapeExtensions.class);
+        }
     }
-  }
 
-  @Override
-  public boolean modify(IStyleModifier.StyleModificationContext context) {
-    try {
-      KGraphElement node = context.getGraphElement();
-      if (node instanceof KNode) {
-        KNode knode = (KNode) node;
-
-        // Find root node
-        KNode parent = knode;
-        while (parent.eContainer() != null) {
-          parent = (KNode) parent.eContainer();
-        }
-
-        // Get viewer (this is a bit brittle because it fetches the viewer from some internal
-        // property)
-        Object viewer =
-            parent.getAllProperties().entrySet().stream()
-                .filter(
-                    entry ->
-                        entry.getKey().getId().equals("de.cau.cs.kieler.klighd.viewer")
-                            || entry.getKey().getId().equals("klighd.layout.viewer"))
-                .findAny()
-                .map(entry -> entry.getValue())
-                .orElse(null);
-
-        ILayoutRecorder recorder = null;
-        if (viewer instanceof IViewer) {
-          recorder = ((IViewer) viewer).getViewContext().getLayoutRecorder();
-        }
-
-        if (recorder != null) {
-          recorder.startRecording();
-        }
-        for (var port : knode.getPorts()) {
-          var isInput = port.getProperty(LinguaFrancaSynthesis.REACTOR_INPUT).booleanValue();
-          if (!isInput && !port.getProperty(LinguaFrancaSynthesis.REACTOR_OUTPUT)) {
-            continue; // skip
-          }
-
-          var xPos = port.getXpos();
-          var isLeft = xPos < 0;
-          var flip = isInput != isLeft;
-          var isFlipped = port.getProperty(FLIPPED).booleanValue();
-          var needsUpdate = flip != isFlipped;
-
-          if (needsUpdate) {
-            // Remove figure
-            port.getData().removeIf(it -> it instanceof KRendering);
-
-            // Get port type
-            var isMultiport = port.getProperty(LinguaFrancaSynthesis.REACTOR_MULTIPORT);
-            var isBank = port.getProperty(LinguaFrancaSynthesis.REACTOR_HAS_BANK_PORT_OFFSET);
-
-            // Add new figure
-            var portSide = port.getProperty(CoreOptions.PORT_SIDE);
-            _linguaFrancaShapeExtensions.addTrianglePort(port, isMultiport, flip, portSide);
-            port.setProperty(FLIPPED, flip);
-
-            // Compute new offset
-            var oldOffset = port.getProperty(CoreOptions.PORT_BORDER_OFFSET);
-            var newOffset =
-                LinguaFrancaSynthesis.getReactorPortOffset(!isLeft, isMultiport, isBank);
-
-            // Apply offset directly
-            port.setPos((float) (port.getXpos() + (oldOffset - newOffset)), port.getYpos());
-          }
-        }
-        if (recorder != null) {
-          recorder.stopRecording(0);
-        }
-      }
-    } catch (Exception e) {
-      e.printStackTrace();
-      // do not disturb rendering process
+    @Override
+    public boolean modify(IStyleModifier.StyleModificationContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 }

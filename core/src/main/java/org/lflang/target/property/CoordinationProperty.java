@@ -10,38 +10,39 @@ import org.lflang.target.property.type.CoordinationModeType.CoordinationMode;
  * The type of coordination used during the execution of a federated program. The default is
  * 'centralized'.
  */
-public final class CoordinationProperty
-    extends TargetProperty<CoordinationMode, CoordinationModeType> {
+public final class CoordinationProperty extends TargetProperty<CoordinationMode, CoordinationModeType> {
 
-  /** Singleton target property instance. */
-  public static final CoordinationProperty INSTANCE = new CoordinationProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final CoordinationProperty INSTANCE = new CoordinationProperty();
 
-  private CoordinationProperty() {
-    super(new CoordinationModeType());
-  }
+    private CoordinationProperty() {
+        super(new CoordinationModeType());
+    }
 
-  @Override
-  public CoordinationMode initialValue() {
-    return CoordinationMode.CENTRALIZED;
-  }
+    @Override
+    public CoordinationMode initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CoordinationMode fromAst(Element node, MessageReporter reporter) {
-    return fromString(ASTUtils.elementToSingleString(node), reporter);
-  }
+    @Override
+    public CoordinationMode fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected CoordinationMode fromString(String string, MessageReporter reporter) {
-    return ((CoordinationModeType) this.type).forName(string);
-  }
+    @Override
+    protected CoordinationMode fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(CoordinationMode value) {
-    return ASTUtils.toElement(value.toString());
-  }
+    @Override
+    public Element toAstElement(CoordinationMode value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "coordination";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

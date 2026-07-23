@@ -8,45 +8,37 @@ import org.lflang.lf.Element;
 import org.lflang.target.TargetConfig;
 import org.lflang.target.property.type.UnionType;
 
-/** Note: `set` implements an "append" semantics. */
+/**
+ * Note: `set` implements an "append" semantics.
+ */
 public abstract class StringListProperty extends TargetProperty<List<String>, UnionType> {
 
-  public StringListProperty() {
-    super(UnionType.STRING_OR_STRING_ARRAY);
-  }
-
-  @Override
-  public List<String> initialValue() {
-    return new ArrayList<>();
-  }
-
-  @Override
-  public void update(TargetConfig config, List<String> value) {
-    var files = new ArrayList<>(value);
-    var existing = config.get(this);
-    if (config.isSet(this)) {
-      existing.forEach(
-          f -> {
-            if (!files.contains(f)) {
-              files.add(f);
-            }
-          });
+    public StringListProperty() {
+        super(UnionType.STRING_OR_STRING_ARRAY);
     }
-    config.set(this, files.stream().sorted(String::compareTo).toList());
-  }
 
-  @Override
-  public List<String> fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.elementToListOfStrings(node);
-  }
+    @Override
+    public List<String> initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected List<String> fromString(String string, MessageReporter reporter) {
-    return List.of(string.split(" ")); // FIXME: this does not look right
-  }
+    @Override
+    public void update(TargetConfig config, List<String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(List<String> value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    public List<String> fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected List<String> fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Element toAstElement(List<String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

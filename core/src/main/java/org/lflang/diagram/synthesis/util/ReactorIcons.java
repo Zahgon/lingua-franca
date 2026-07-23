@@ -22,104 +22,51 @@ import org.lflang.util.FileUtil;
 @ViewSynthesisShared
 public class ReactorIcons extends AbstractSynthesisExtensions {
 
-  @Inject @Extension private KRenderingExtensions _kRenderingExtensions;
-  @Inject @Extension private KContainerRenderingExtensions _kContainerRenderingExtensions;
+    @Inject
+    @Extension
+    private KRenderingExtensions _kRenderingExtensions;
 
-  //    private static final ImageLoader LOADER = new ImageLoader();
+    @Inject
+    @Extension
+    private KContainerRenderingExtensions _kContainerRenderingExtensions;
 
-  // Image cache during synthesis
-  //    private final HashMap<java.net.URI, ImageData> cache = new HashMap<>();
+    //    private static final ImageLoader LOADER = new ImageLoader();
+    // Image cache during synthesis
+    //    private final HashMap<java.net.URI, ImageData> cache = new HashMap<>();
+    // Error message
+    private String error = null;
 
-  // Error message
-  private String error = null;
-
-  public void handleIcon(KContainerRendering rendering, ReactorDecl reactor, boolean collapsed) {
-    if (!collapsed) {
-      return;
+    public void handleIcon(KContainerRendering rendering, ReactorDecl reactor, boolean collapsed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    // Reset error
-    error = null;
-
-    // Get annotation
-    var iconPath = AttributeUtils.getIconPath(reactor);
-    if (iconPath != null && !iconPath.isEmpty()) {
-      var iconLocation = FileUtil.locateFile(iconPath, reactor.eResource());
-      if (iconLocation == null) {
-        error = "Cannot find given icon file.";
-      } else {
-        /*
-         * This code was disabled because it cannot be compiled for the language server with Gradle.
-         * As soon as the Klighd API is extended to support URI-based images in both Eclipse and VSCode,
-         * this code should be reactivated and adapted.
-         * See: https://github.com/kieler/KLighD/issues/146
-         */
-        //                ImageData data = loadImage(iconLocation);
-        //                if (data != null) {
-        //                    KRectangle figure =
-        // _kContainerRenderingExtensions.addRectangle(rendering);
-        //                    _kRenderingExtensions.setInvisible(figure, true);
-        //                    KGridPlacementData figurePlacement =
-        // _kRenderingExtensions.setGridPlacementData(figure, data.width, data.height);
-        //                    _kRenderingExtensions.to(
-        //                            _kRenderingExtensions.from(
-        //                                    figurePlacement,
-        //                                    _kRenderingExtensions.LEFT, 3, 0,
-        //                                    _kRenderingExtensions.TOP, 0, 0),
-        //                            _kRenderingExtensions.RIGHT, 3, 0,
-        //                            _kRenderingExtensions.BOTTOM, 3, 0);
-        //
-        //                    KRectangle icon = _kContainerRenderingExtensions.addRectangle(figure);
-        //                    _kRenderingExtensions.setInvisible(icon, true);
-        //                    _kContainerRenderingExtensions.addImage(icon, data);
-        //                    _kRenderingExtensions.setPointPlacementData(icon,
-        //                            _kRenderingExtensions.createKPosition(
-        //                                    _kRenderingExtensions.LEFT, 0, 0.5f,
-        //                                    _kRenderingExtensions.TOP, 0, 0.5f),
-        //                            _kRenderingExtensions.H_CENTRAL,
-        // _kRenderingExtensions.V_CENTRAL, 0,
-        //                            0, data.width, data.height);
-        //                }
-        //                if (error != null) {
-        //                    var errorText = _kContainerRenderingExtensions.addText(rendering,
-        // "Icon not found!\n"+error);
-        //                    _kRenderingExtensions.setForeground(errorText, Colors.RED);
-        //                    _kRenderingExtensions.setFontBold(errorText, true);
-        //                    _kRenderingExtensions.setSurroundingSpaceGrid(errorText, 8, 0);
-        //                }
-      }
-    }
-  }
-
-  //    private ImageData loadImage(final java.net.URI uri) {
-  //        try {
-  //            if (cache.containsKey(uri)) {
-  //                return cache.get(uri);
-  //            }
-  //            synchronized (LOADER) {
-  //                InputStream inStream = null;
-  //                try {
-  //                    inStream = uri.toURL().openStream();
-  //                    ImageData[] data = LOADER.load(inStream);
-  //                    if (data != null && data.length > 0) {
-  //                        ImageData img = data[0];
-  //                        cache.put(uri, img);
-  //                        return img;
-  //                    } else {
-  //                        error = "Could not load icon image.";
-  //                        return null;
-  //                    }
-  //                } finally {
-  //                    if (inStream != null) {
-  //                        inStream.close();
-  //                    }
-  //                }
-  //            }
-  //        } catch (Exception ex) {
-  //            ex.printStackTrace();
-  //            error = "Could not load icon image.";
-  //            return null;
-  //        }
-  //    }
-
+    //    private ImageData loadImage(final java.net.URI uri) {
+    //        try {
+    //            if (cache.containsKey(uri)) {
+    //                return cache.get(uri);
+    //            }
+    //            synchronized (LOADER) {
+    //                InputStream inStream = null;
+    //                try {
+    //                    inStream = uri.toURL().openStream();
+    //                    ImageData[] data = LOADER.load(inStream);
+    //                    if (data != null && data.length > 0) {
+    //                        ImageData img = data[0];
+    //                        cache.put(uri, img);
+    //                        return img;
+    //                    } else {
+    //                        error = "Could not load icon image.";
+    //                        return null;
+    //                    }
+    //                } finally {
+    //                    if (inStream != null) {
+    //                        inStream.close();
+    //                    }
+    //                }
+    //            }
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            error = "Could not load icon image.";
+    //            return null;
+    //        }
+    //    }
 }

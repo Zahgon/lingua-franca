@@ -32,447 +32,272 @@ import org.lflang.lf.Watchdog;
  */
 public class ReactionInstance extends NamedInstance<Reaction> {
 
-  /**
-   * Create a new reaction instance from the specified definition within the specified parent. This
-   * constructor should be called only by the ReactorInstance class, but it is public to enable unit
-   * tests.
-   *
-   * @param definition A reaction definition.
-   * @param parent The parent reactor instance, which cannot be null.
-   * @param index The index of the reaction within the reactor (0 for the first reaction, 1 for the
-   *     second, etc.).
-   */
-  public ReactionInstance(Reaction definition, ReactorInstance parent, int index) {
-    super(definition, parent);
-    this.index = index;
-
-    // Identify the dependencies for this reaction.
-    // First handle the triggers.
-    for (TriggerRef trigger : definition.getTriggers()) {
-      if (trigger instanceof VarRef) {
-        Variable variable = ((VarRef) trigger).getVariable();
-        if (variable instanceof Port) {
-          PortInstance portInstance = parent.lookupPortInstance((Port) variable);
-          // If the trigger is the port of a contained bank, then the
-          // portInstance will be null and we have to instead search for
-          // each port instance in the bank.
-          if (portInstance != null) {
-            this.sources.add(portInstance);
-            portInstance.dependentReactions.add(this);
-            this.triggers.add(portInstance);
-          } else if (((VarRef) trigger).getContainer() != null) {
-            // Port belongs to a contained reactor or bank.
-            ReactorInstance containedReactor =
-                parent.lookupReactorInstance(((VarRef) trigger).getContainer());
-            if (containedReactor != null) {
-              portInstance = containedReactor.lookupPortInstance((Port) variable);
-              if (portInstance != null) {
-                this.sources.add(portInstance);
-                portInstance.dependentReactions.add(this);
-                this.triggers.add(portInstance);
-              }
+    /**
+     * Create a new reaction instance from the specified definition within the specified parent. This
+     * constructor should be called only by the ReactorInstance class, but it is public to enable unit
+     * tests.
+     *
+     * @param definition A reaction definition.
+     * @param parent The parent reactor instance, which cannot be null.
+     * @param index The index of the reaction within the reactor (0 for the first reaction, 1 for the
+     *     second, etc.).
+     */
+    public ReactionInstance(Reaction definition, ReactorInstance parent, int index) {
+        super(definition, parent);
+        this.index = index;
+        // Identify the dependencies for this reaction.
+        // First handle the triggers.
+        for (TriggerRef trigger : definition.getTriggers()) {
+            if (trigger instanceof VarRef) {
+                Variable variable = ((VarRef) trigger).getVariable();
+                if (variable instanceof Port) {
+                    PortInstance portInstance = parent.lookupPortInstance((Port) variable);
+                    // If the trigger is the port of a contained bank, then the
+                    // portInstance will be null and we have to instead search for
+                    // each port instance in the bank.
+                    if (portInstance != null) {
+                        this.sources.add(portInstance);
+                        portInstance.dependentReactions.add(this);
+                        this.triggers.add(portInstance);
+                    } else if (((VarRef) trigger).getContainer() != null) {
+                        // Port belongs to a contained reactor or bank.
+                        ReactorInstance containedReactor = parent.lookupReactorInstance(((VarRef) trigger).getContainer());
+                        if (containedReactor != null) {
+                            portInstance = containedReactor.lookupPortInstance((Port) variable);
+                            if (portInstance != null) {
+                                this.sources.add(portInstance);
+                                portInstance.dependentReactions.add(this);
+                                this.triggers.add(portInstance);
+                            }
+                        }
+                    }
+                } else if (variable instanceof Action) {
+                    var actionInstance = parent.lookupActionInstance((Action) ((VarRef) trigger).getVariable());
+                    this.triggers.add(actionInstance);
+                    actionInstance.dependentReactions.add(this);
+                    this.sources.add(actionInstance);
+                } else if (variable instanceof Timer) {
+                    var timerInstance = parent.lookupTimerInstance((Timer) ((VarRef) trigger).getVariable());
+                    this.triggers.add(timerInstance);
+                    timerInstance.dependentReactions.add(this);
+                    this.sources.add(timerInstance);
+                } else if (variable instanceof Watchdog) {
+                    var watchdogInstance = parent.lookupWatchdogInstance((Watchdog) ((VarRef) trigger).getVariable());
+                    this.triggers.add(watchdogInstance);
+                }
+            } else if (trigger instanceof BuiltinTriggerRef) {
+                var builtinTriggerInstance = parent.getOrCreateBuiltinTrigger((BuiltinTriggerRef) trigger);
+                this.triggers.add(builtinTriggerInstance);
+                builtinTriggerInstance.dependentReactions.add(this);
             }
-          }
-        } else if (variable instanceof Action) {
-          var actionInstance =
-              parent.lookupActionInstance((Action) ((VarRef) trigger).getVariable());
-          this.triggers.add(actionInstance);
-          actionInstance.dependentReactions.add(this);
-          this.sources.add(actionInstance);
-        } else if (variable instanceof Timer) {
-          var timerInstance = parent.lookupTimerInstance((Timer) ((VarRef) trigger).getVariable());
-          this.triggers.add(timerInstance);
-          timerInstance.dependentReactions.add(this);
-          this.sources.add(timerInstance);
-        } else if (variable instanceof Watchdog) {
-          var watchdogInstance =
-              parent.lookupWatchdogInstance((Watchdog) ((VarRef) trigger).getVariable());
-          this.triggers.add(watchdogInstance);
         }
-      } else if (trigger instanceof BuiltinTriggerRef) {
-        var builtinTriggerInstance = parent.getOrCreateBuiltinTrigger((BuiltinTriggerRef) trigger);
-        this.triggers.add(builtinTriggerInstance);
-        builtinTriggerInstance.dependentReactions.add(this);
-      }
-    }
-    // Next handle the ports that this reaction reads.
-    for (VarRef source : definition.getSources()) {
-      Variable variable = source.getVariable();
-      if (variable instanceof Port) {
-        var portInstance = parent.lookupPortInstance((Port) variable);
-
-        // If the trigger is the port of a contained bank, then the
-        // portInstance will be null and we have to instead search for
-        // each port instance in the bank.
-        if (portInstance != null) {
-          this.sources.add(portInstance);
-          this.reads.add(portInstance);
-          portInstance.dependentReactions.add(this);
-        } else if (source.getContainer() != null) {
-          ReactorInstance containedReactor = parent.lookupReactorInstance(source.getContainer());
-          if (containedReactor != null) {
-            portInstance = containedReactor.lookupPortInstance((Port) variable);
-            if (portInstance != null) {
-              this.sources.add(portInstance);
-              portInstance.dependentReactions.add(this);
-              this.triggers.add(portInstance);
+        // Next handle the ports that this reaction reads.
+        for (VarRef source : definition.getSources()) {
+            Variable variable = source.getVariable();
+            if (variable instanceof Port) {
+                var portInstance = parent.lookupPortInstance((Port) variable);
+                // If the trigger is the port of a contained bank, then the
+                // portInstance will be null and we have to instead search for
+                // each port instance in the bank.
+                if (portInstance != null) {
+                    this.sources.add(portInstance);
+                    this.reads.add(portInstance);
+                    portInstance.dependentReactions.add(this);
+                } else if (source.getContainer() != null) {
+                    ReactorInstance containedReactor = parent.lookupReactorInstance(source.getContainer());
+                    if (containedReactor != null) {
+                        portInstance = containedReactor.lookupPortInstance((Port) variable);
+                        if (portInstance != null) {
+                            this.sources.add(portInstance);
+                            portInstance.dependentReactions.add(this);
+                            this.triggers.add(portInstance);
+                        }
+                    }
+                }
             }
-          }
         }
-      }
-    }
-
-    // Finally, handle the effects.
-    for (VarRef effect : definition.getEffects()) {
-      Variable variable = effect.getVariable();
-      if (variable instanceof Port) {
-        var portInstance = parent.lookupPortInstance(effect);
-        if (portInstance != null) {
-          this.effects.add(portInstance);
-          portInstance.dependsOnReactions.add(this);
-        } else {
-          throw new InvalidSourceException(
-              "Unexpected effect. Cannot find port " + variable.getName());
-        }
-      } else if (variable instanceof Action) {
-        // Effect is an Action.
-        var actionInstance = parent.lookupActionInstance((Action) variable);
-        this.effects.add(actionInstance);
-        actionInstance.dependsOnReactions.add(this);
-      } else if (variable instanceof Watchdog) {
-        var watchdogInstance = parent.lookupWatchdogInstance((Watchdog) variable);
-        this.effects.add(watchdogInstance);
-      } else {
-        // Effect is either a mode or an unresolved reference.
-        // Do nothing, transitions will be set up by the ModeInstance.
-      }
-    }
-    // Create a deadline instance if one has been defined.
-    if (this.definition.getDeadline() != null) {
-      this.declaredDeadline = new DeadlineInstance(this.definition.getDeadline(), this);
-    }
-  }
-
-  //////////////////////////////////////////////////////
-  //// Public fields.
-
-  /** The ports or actions that this reaction may write to. */
-  public Set<TriggerInstance<? extends Variable>> effects = new LinkedHashSet<>();
-
-  /** The ports, actions, or timers that this reaction is triggered by or uses. */
-  public Set<TriggerInstance<? extends Variable>> sources = new LinkedHashSet<>();
-
-  // FIXME: Above sources is misnamed because in the grammar,
-  // "sources" are only the inputs a reaction reads without being
-  // triggered by them. The name "reads" used here would be a better
-  // choice in the grammar.
-
-  /** Deadline for this reaction instance, if declared. */
-  public DeadlineInstance declaredDeadline;
-
-  /**
-   * Index of order of occurrence within the reactor definition. The first reaction has index 0, the
-   * second index 1, etc.
-   */
-  public int index;
-
-  /** The ports that this reaction reads but that do not trigger it. */
-  public Set<TriggerInstance<? extends Variable>> reads = new LinkedHashSet<>();
-
-  /**
-   * The trigger instances (input ports, timers, and actions that trigger reactions) that trigger
-   * this reaction.
-   */
-  public Set<TriggerInstance<? extends Variable>> triggers = new LinkedHashSet<>();
-
-  //////////////////////////////////////////////////////
-  //// Public methods.
-
-  /**
-   * Clear caches used in reporting dependentReactions() and dependsOnReactions(). This method
-   * should be called if any changes are made to triggers, sources, or effects.
-   *
-   * @param includingRuntimes If false, leave the runtime instances intact. This is useful for
-   *     federated execution where levels are computed using the top-level connections, but then
-   *     those connections are discarded.
-   */
-  public void clearCaches(boolean includingRuntimes) {
-    dependentReactionsCache = null;
-    dependsOnReactionsCache = null;
-    if (includingRuntimes) runtimeInstances = null;
-  }
-
-  /**
-   * Return the set of immediate downstream reactions, which are reactions that receive data
-   * produced by this reaction plus at most one reaction in the same reactor whose definition
-   * lexically follows this one.
-   */
-  public Set<ReactionInstance> dependentReactions() {
-    // Cache the result.
-    if (dependentReactionsCache != null) return dependentReactionsCache;
-    dependentReactionsCache = new LinkedHashSet<>();
-
-    // First, add the next lexical reaction, if appropriate.
-    if (parent.reactions.size() > index + 1) {
-      // Find the next reaction in the parent's reaction list.
-      dependentReactionsCache.add(parent.reactions.get(index + 1));
-    }
-
-    // Next, add reactions that get data from this one via a port.
-    for (TriggerInstance<? extends Variable> effect : effects) {
-      if (effect instanceof PortInstance) {
-        for (SendRange senderRange : ((PortInstance) effect).eventualDestinations()) {
-          for (RuntimeRange<PortInstance> destinationRange : senderRange.destinations) {
-            dependentReactionsCache.addAll(destinationRange.instance.dependentReactions);
-          }
-        }
-      }
-    }
-    return dependentReactionsCache;
-  }
-
-  /**
-   * Return the set of immediate upstream reactions, which are reactions that send data to this one
-   * plus at most one reaction in the same reactor whose definition immediately precedes the
-   * definition of this one
-   */
-  public Set<ReactionInstance> dependsOnReactions() {
-    // Cache the result.
-    if (dependsOnReactionsCache != null) return dependsOnReactionsCache;
-    dependsOnReactionsCache = new LinkedHashSet<>();
-
-    // First, add the previous lexical reaction, if appropriate.
-    if (index > 0) {
-      // Find the previous ordered reaction in the parent's reaction list.
-      int earlierIndex = index - 1;
-      if (earlierIndex >= 0) {
-        dependsOnReactionsCache.add(parent.reactions.get(index - 1));
-      }
-    }
-
-    // Next, add reactions that send data to this one.
-    for (TriggerInstance<? extends Variable> source : sources) {
-      if (source instanceof PortInstance) {
-        // First, add reactions that send data through an intermediate port.
-        for (RuntimeRange<PortInstance> senderRange : ((PortInstance) source).eventualSources()) {
-          dependsOnReactionsCache.addAll(senderRange.instance.dependsOnReactions);
-        }
-        // Then, add reactions that send directly to this port.
-        dependsOnReactionsCache.addAll(source.dependsOnReactions);
-      }
-    }
-    return dependsOnReactionsCache;
-  }
-
-  /**
-   * @brief Return the reactor that is the enclave in charge of this reaction.
-   *     <p>If the containing reactor is an enclave connection reactor, then the enclave in charge
-   *     of this reaction depends on which reaction this is. The first two reactions use the enclave
-   *     of the destination reactor, while the last reaction uses the enclave of the source reactor.
-   */
-  public ReactorInstance getContainingEnclaveReactor() {
-    if (AttributeUtils.isEnclaveConnection(parent.getDefinition())) {
-      if (index < 2) {
-        // The first two reactions use the enclave of the destination reactor.
-        // There should be only effect and only one eventual destination, so we return
-        // the first one we find.
-        for (var effect : effects) {
-          if (effect instanceof PortInstance) {
-            var portInstance = (PortInstance) effect;
-            for (var destination : portInstance.eventualDestinations()) {
-              return destination.instance.parent.containingEnclaveReactor;
+        // Finally, handle the effects.
+        for (VarRef effect : definition.getEffects()) {
+            Variable variable = effect.getVariable();
+            if (variable instanceof Port) {
+                var portInstance = parent.lookupPortInstance(effect);
+                if (portInstance != null) {
+                    this.effects.add(portInstance);
+                    portInstance.dependsOnReactions.add(this);
+                } else {
+                    throw new InvalidSourceException("Unexpected effect. Cannot find port " + variable.getName());
+                }
+            } else if (variable instanceof Action) {
+                // Effect is an Action.
+                var actionInstance = parent.lookupActionInstance((Action) variable);
+                this.effects.add(actionInstance);
+                actionInstance.dependsOnReactions.add(this);
+            } else if (variable instanceof Watchdog) {
+                var watchdogInstance = parent.lookupWatchdogInstance((Watchdog) variable);
+                this.effects.add(watchdogInstance);
+            } else {
+                // Effect is either a mode or an unresolved reference.
+                // Do nothing, transitions will be set up by the ModeInstance.
             }
-          }
         }
-      } else {
-        // The last reaction uses the enclave of the source reactor.
-        for (var source : sources) {
-          if (source instanceof PortInstance) {
-            var portInstance = (PortInstance) source;
-            for (var sourceRange : portInstance.eventualSources()) {
-              return sourceRange.instance.parent.containingEnclaveReactor;
-            }
-          }
+        // Create a deadline instance if one has been defined.
+        if (this.definition.getDeadline() != null) {
+            this.declaredDeadline = new DeadlineInstance(this.definition.getDeadline(), this);
         }
-      }
     }
-    // The containing reactor is not an enclave connection reactor or the enclave connection
-    // reactor is not property structured.
-    return parent.containingEnclaveReactor;
-  }
 
-  /**
-   * Return a set of levels that runtime instances of this reaction have. A ReactionInstance may
-   * have more than one level if it lies within a bank and its dependencies on other reactions pass
-   * through multiports.
-   */
-  public Set<Integer> getLevels() {
-    Set<Integer> result = new LinkedHashSet<>();
-    // Force calculation of levels if it has not been done.
-    for (Runtime runtime : runtimeInstances) {
-      result.add(runtime.level);
+    //////////////////////////////////////////////////////
+    //// Public fields.
+    /**
+     * The ports or actions that this reaction may write to.
+     */
+    public Set<TriggerInstance<? extends Variable>> effects = new LinkedHashSet<>();
+
+    /**
+     * The ports, actions, or timers that this reaction is triggered by or uses.
+     */
+    public Set<TriggerInstance<? extends Variable>> sources = new LinkedHashSet<>();
+
+    // FIXME: Above sources is misnamed because in the grammar,
+    // "sources" are only the inputs a reaction reads without being
+    // triggered by them. The name "reads" used here would be a better
+    // choice in the grammar.
+    /**
+     * Deadline for this reaction instance, if declared.
+     */
+    public DeadlineInstance declaredDeadline;
+
+    /**
+     * Index of order of occurrence within the reactor definition. The first reaction has index 0, the
+     * second index 1, etc.
+     */
+    public int index;
+
+    /**
+     * The ports that this reaction reads but that do not trigger it.
+     */
+    public Set<TriggerInstance<? extends Variable>> reads = new LinkedHashSet<>();
+
+    /**
+     * The trigger instances (input ports, timers, and actions that trigger reactions) that trigger
+     * this reaction.
+     */
+    public Set<TriggerInstance<? extends Variable>> triggers = new LinkedHashSet<>();
+
+    //////////////////////////////////////////////////////
+    //// Public methods.
+    public void clearCaches(boolean includingRuntimes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  /**
-   * Return a set of deadlines that runtime instances of this reaction have. A ReactionInstance may
-   * have more than one deadline if it lies within a bank.
-   */
-  public Set<TimeValue> getInferredDeadlines() {
-    Set<TimeValue> result = new LinkedHashSet<>();
-    for (Runtime runtime : runtimeInstances) {
-      result.add(runtime.deadline);
+    public Set<ReactionInstance> dependentReactions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  /**
-   * Return a list of levels that runtime instances of this reaction have. The size of this list is
-   * the total number of runtime instances. A ReactionInstance may have more than one level if it
-   * lies within a bank and its dependencies on other reactions pass through multiports.
-   */
-  public List<Integer> getLevelsList() {
-    List<Integer> result = new LinkedList<>();
-    // Force calculation of levels if it has not been done.
-    for (Runtime runtime : runtimeInstances) {
-      result.add(runtime.level);
+    public Set<ReactionInstance> dependsOnReactions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  /**
-   * Return a list of the deadlines that runtime instances of this reaction have. The size of this
-   * list is the total number of runtime instances. A ReactionInstance may have more than one
-   * deadline if it lies within a bank.
-   */
-  public List<TimeValue> getInferredDeadlinesList() {
-    List<TimeValue> result = new LinkedList<>();
-    for (Runtime runtime : runtimeInstances) {
-      result.add(runtime.deadline);
+    public ReactorInstance getContainingEnclaveReactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  /**
-   * Return the name of this reaction.
-   *
-   * <p>If the reaction is not named, this returns 'reaction_n', where n is replaced by the reaction
-   * index + 1.
-   *
-   * @return The name of this reaction.
-   */
-  @Override
-  public String getName() {
-    if (StringExtensions.isNullOrEmpty(getDefinition().getName())) {
-      return "reaction_" + (this.index + 1);
-    } else {
-      return getDefinition().getName();
+    public Set<Integer> getLevels() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Return an array of runtime instances of this reaction in a <i>natural order</i>, defined as
-   * follows. The position within the returned list of the runtime instance is given by a
-   * mixed-radix number where the low-order digit is the bank index within the container reactor (or
-   * `0` if it is not a bank), the second low order digit is the bank index of the container's
-   * container (or `0` if it is not a bank), etc., until the container that is directly
-   * contained by the top level (the top-level reactor need not be included because its index is
-   * always `0`).
-   *
-   * <p>The size of the returned array is the product of the widths of all the container {@link
-   * ReactorInstance} objects. If none of these is a bank, then the size will be `1`.
-   *
-   * <p>This method creates this array the first time it is called, but then holds on to it. The
-   * array is used by {@link ReactionInstanceGraph} to determine and record levels and deadline for
-   * runtime instances of reactors.
-   */
-  public List<Runtime> getRuntimeInstances() {
-    if (runtimeInstances != null) return runtimeInstances;
-    int size = parent.getTotalWidth();
-    // If the width cannot be determined, assume there is only one instance.
-    if (size < 0) size = 1;
-    runtimeInstances = new ArrayList<>(size);
-    for (int i = 0; i < size; i++) {
-      Runtime r = new Runtime(i);
-      if (declaredDeadline != null) {
-        r.deadline = declaredDeadline.maxDelay;
-      }
-      runtimeInstances.add(r);
+    public Set<TimeValue> getInferredDeadlines() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return runtimeInstances;
-  }
 
-  /** Return a descriptive string. */
-  @Override
-  public String toString() {
-    return getName() + " of " + parent.getFullName();
-  }
+    public List<Integer> getLevelsList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  //////////////////////////////////////////////////////
-  //// Private variables.
+    public List<TimeValue> getInferredDeadlinesList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Cache of the set of downstream reactions. */
-  private Set<ReactionInstance> dependentReactionsCache;
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Cache of the set of upstream reactions. */
-  private Set<ReactionInstance> dependsOnReactionsCache;
-
-  /**
-   * Array of runtime instances of this reaction. This has length 1 unless the reaction is contained
-   * by one or more banks. Suppose that this reaction has depth 3, with full name r0.r1.r2.r. The
-   * top-level reactor is r0, which contains r1, which contains r2, which contains this reaction r.
-   * Suppose the widths of the containing reactors are w0, w1, and w2, and we are interested in the
-   * instance at bank indexes b0, b1, and b2. That instance is in this array at location given by
-   * the <strong>natural ordering</strong>, which is the mixed radix number b2%w2; b1%w1.
-   */
-  private List<Runtime> runtimeInstances;
-
-  ///////////////////////////////////////////////////////////
-  //// Inner classes
-
-  /** Inner class representing a runtime instance of a reaction. */
-  public class Runtime {
-    public TimeValue deadline;
-    // If this reaction instance depends on exactly one upstream
-    // reaction (via a port), then the "dominating" field will
-    // point to that upstream reaction.
-    public Runtime dominating;
-
-    /** ID ranging from 0 to parent.getTotalWidth() - 1. */
-    public final int id;
-
-    public int level;
-
-    /** The ports that directly or transitively send to this reaction. */
-    public List<ReactionInstanceGraph.MriPortPair> sourcePorts = new ArrayList<>();
-
-    public ReactionInstance getReaction() {
-      return ReactionInstance.this;
+    public List<Runtime> getRuntimeInstances() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-      String result = ReactionInstance.this + "(level: " + level;
-      if (deadline != null && deadline != TimeValue.MAX_VALUE) {
-        result += ", deadline: " + deadline;
-      }
-      if (dominating != null) {
-        result += ", dominating: " + dominating.getReaction();
-      }
-      result += ")";
-      return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Runtime(int id) {
-      this.dominating = null;
-      this.id = id;
-      this.level = 0;
-      if (ReactionInstance.this.declaredDeadline != null) {
-        this.deadline = ReactionInstance.this.declaredDeadline.maxDelay;
-      } else {
-        this.deadline = TimeValue.MAX_VALUE;
-      }
+    //////////////////////////////////////////////////////
+    //// Private variables.
+    /**
+     * Cache of the set of downstream reactions.
+     */
+    private Set<ReactionInstance> dependentReactionsCache;
+
+    /**
+     * Cache of the set of upstream reactions.
+     */
+    private Set<ReactionInstance> dependsOnReactionsCache;
+
+    /**
+     * Array of runtime instances of this reaction. This has length 1 unless the reaction is contained
+     * by one or more banks. Suppose that this reaction has depth 3, with full name r0.r1.r2.r. The
+     * top-level reactor is r0, which contains r1, which contains r2, which contains this reaction r.
+     * Suppose the widths of the containing reactors are w0, w1, and w2, and we are interested in the
+     * instance at bank indexes b0, b1, and b2. That instance is in this array at location given by
+     * the <strong>natural ordering</strong>, which is the mixed radix number b2%w2; b1%w1.
+     */
+    private List<Runtime> runtimeInstances;
+
+    ///////////////////////////////////////////////////////////
+    //// Inner classes
+    /**
+     * Inner class representing a runtime instance of a reaction.
+     */
+    public class Runtime {
+
+        public TimeValue deadline;
+
+        // If this reaction instance depends on exactly one upstream
+        // reaction (via a port), then the "dominating" field will
+        // point to that upstream reaction.
+        public Runtime dominating;
+
+        /**
+         * ID ranging from 0 to parent.getTotalWidth() - 1.
+         */
+        public final int id;
+
+        public int level;
+
+        /**
+         * The ports that directly or transitively send to this reaction.
+         */
+        public List<ReactionInstanceGraph.MriPortPair> sourcePorts = new ArrayList<>();
+
+        public ReactionInstance getReaction() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Runtime(int id) {
+            this.dominating = null;
+            this.id = id;
+            this.level = 0;
+            if (ReactionInstance.this.declaredDeadline != null) {
+                this.deadline = ReactionInstance.this.declaredDeadline.maxDelay;
+            } else {
+                this.deadline = TimeValue.MAX_VALUE;
+            }
+        }
     }
-  }
 }

@@ -8,20 +8,22 @@ package org.lflang.target.property;
  */
 public final class DNETProperty extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final DNETProperty INSTANCE = new DNETProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final DNETProperty INSTANCE = new DNETProperty();
 
-  private DNETProperty() {
-    super();
-  }
+    private DNETProperty() {
+        super();
+    }
 
-  @Override
-  public Boolean initialValue() {
-    return true;
-  }
+    @Override
+    public Boolean initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "DNET";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -23,83 +23,58 @@ import org.lflang.lf.Type;
  */
 public class InferredType {
 
-  /** The AST node representing the inferred type if such a node exists. */
-  public final Type astType;
+    /**
+     * The AST node representing the inferred type if such a node exists.
+     */
+    public final Type astType;
 
-  /** A flag indicating whether the inferred type has the base type time. */
-  public final boolean isTime;
+    /**
+     * A flag indicating whether the inferred type has the base type time.
+     */
+    public final boolean isTime;
 
-  /** Private constructor */
-  private InferredType(Type astType, boolean isTime) {
-    this.astType = astType;
-    this.isTime = isTime;
-  }
-
-  /** Check if the inferred type is undefined. */
-  public boolean isUndefined() {
-    return astType == null && !isTime;
-  }
-
-  /**
-   * Convert the inferred type to its textual representation as it would appear in LF code, with
-   * CodeMap tags inserted.
-   */
-  public String toText() {
-    return toTextHelper(ASTUtils::toText);
-  }
-
-  /**
-   * Convert the inferred type to its textual representation as it would appear in LF code, without
-   * CodeMap tags inserted.
-   */
-  public String toOriginalText() {
-    return toTextHelper(ASTUtils::toOriginalText);
-  }
-
-  private String toTextHelper(Function<EObject, String> toText) {
-    if (astType != null) {
-      return toText.apply(astType);
-    } else if (isTime) {
-      return "time";
+    /**
+     * Private constructor
+     */
+    private InferredType(Type astType, boolean isTime) {
+        this.astType = astType;
+        this.isTime = isTime;
     }
-    return "";
-  }
 
-  /**
-   * Convert the inferred type to its textual representation while ignoring any list qualifiers or
-   * type arguments.
-   *
-   * @return Textual representation of this inferred type without list qualifiers
-   */
-  public String baseType() {
-    if (astType != null) {
-      return ASTUtils.baseType(astType);
-    } else if (isTime) {
-      return "time";
+    public boolean isUndefined() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return "";
-  }
 
-  /**
-   * Create an inferred type from an AST node.
-   *
-   * @param type an AST node
-   * @return A new inferred type representing the given AST node
-   */
-  public static InferredType fromAST(Type type) {
-    if (type == null) {
-      return undefined();
+    public String toText() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return new InferredType(type, type.isTime());
-  }
 
-  /** Create an undefined inferred type. */
-  public static InferredType undefined() {
-    return new InferredType(null, false);
-  }
+    public String toOriginalText() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Create an inferred type representing time. */
-  public static InferredType time() {
-    return new InferredType(null, true);
-  }
+    private String toTextHelper(Function<EObject, String> toText) {
+        if (astType != null) {
+            return toText.apply(astType);
+        } else if (isTime) {
+            return "time";
+        }
+        return "";
+    }
+
+    public String baseType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static InferredType fromAST(Type type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static InferredType undefined() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static InferredType time() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

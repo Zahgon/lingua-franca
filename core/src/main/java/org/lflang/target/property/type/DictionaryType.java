@@ -23,88 +23,56 @@ import org.lflang.target.property.TracingProperty.TracingOption;
  * @author Marten Lohstroh
  */
 public enum DictionaryType implements TargetPropertyType {
-  CLOCK_SYNC_OPTION_DICT(Arrays.asList(ClockSyncOption.values())),
-  DOCKER_DICT(Arrays.asList(DockerOption.values())),
-  PLATFORM_DICT(Arrays.asList(PlatformOption.values())),
-  COORDINATION_OPTION_DICT(Arrays.asList(CoordinationOption.values())),
-  TRACING_DICT(Arrays.asList(TracingOption.values())),
-  TRACE_PLUGIN_DICT(Arrays.asList(TracePluginOption.values()));
 
-  /** The keys and assignable types that are allowed in this dictionary. */
-  public List<DictionaryElement> options;
+    CLOCK_SYNC_OPTION_DICT(Arrays.asList(ClockSyncOption.values())),
+    DOCKER_DICT(Arrays.asList(DockerOption.values())),
+    PLATFORM_DICT(Arrays.asList(PlatformOption.values())),
+    COORDINATION_OPTION_DICT(Arrays.asList(CoordinationOption.values())),
+    TRACING_DICT(Arrays.asList(TracingOption.values())),
+    TRACE_PLUGIN_DICT(Arrays.asList(TracePluginOption.values()));
 
-  /**
-   * A dictionary type restricted to sets of predefined keys and types of values.
-   *
-   * @param options The dictionary elements allowed by this type.
-   */
-  DictionaryType(List<DictionaryElement> options) {
-    this.options = options;
-  }
+    /**
+     * The keys and assignable types that are allowed in this dictionary.
+     */
+    public List<DictionaryElement> options;
 
-  /**
-   * Return the dictionary element of which the key matches the given string.
-   *
-   * @param name The string to match against.
-   * @return The matching dictionary element (or null if there is none).
-   */
-  public DictionaryElement forName(String name) {
-    return Target.match(name, options);
-  }
-
-  /** Recursively check that the passed in element conforms to the rules of this dictionary. */
-  @Override
-  public boolean check(Element e, String name, MessageReporter v) {
-    KeyValuePairs kv = e.getKeyvalue();
-    if (kv != null) {
-      var valid = true;
-      for (KeyValuePair pair : kv.getPairs()) {
-        String key = pair.getName();
-        Element val = pair.getValue();
-        Optional<DictionaryElement> match =
-            this.options.stream()
-                .filter(element -> key.equalsIgnoreCase(element.toString()))
-                .findAny();
-        if (match.isPresent()) {
-          // Make sure the type is correct, too.
-          TargetPropertyType type = match.get().getType();
-          valid &= type.check(val, "Entry", v);
-        } else {
-          v.at(pair, Literals.KEY_VALUE_PAIR__NAME)
-              .error(
-                  "Unrecognized key: "
-                      + pair.getName()
-                      + ". Recognized properties are: "
-                      + keysList());
-          valid = false;
-        }
-      }
-      return valid;
+    /**
+     * A dictionary type restricted to sets of predefined keys and types of values.
+     *
+     * @param options The dictionary elements allowed by this type.
+     */
+    DictionaryType(List<DictionaryElement> options) {
+        this.options = options;
     }
-    return false;
-  }
 
-  /** Return true if the given element represents a dictionary, false otherwise. */
-  @Override
-  public boolean validate(Element e) {
-    if (e.getKeyvalue() != null) {
-      return true;
+    public DictionaryElement forName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** Return a human-readable description of this type. */
-  @Override
-  public String toString() {
-    return "a dictionary with one or more of the following keys: " + keysList();
-  }
+    @Override
+    public boolean check(Element e, String name, MessageReporter v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String keysList() {
-    return options.stream().map(option -> option.toString()).collect(Collectors.joining(", "));
-  }
+    @Override
+    public boolean validate(Element e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Interface for dictionary elements. It associates an entry with a type. */
-  public interface DictionaryElement {
-    TargetPropertyType getType();
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String keysList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Interface for dictionary elements. It associates an entry with a type.
+     */
+    public interface DictionaryElement {
+
+        TargetPropertyType getType();
+    }
 }

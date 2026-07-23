@@ -30,85 +30,56 @@ import org.lflang.ide.LFIdeSetup;
  */
 public class LanguageDiagramServer extends AbstractLanguageServer {
 
-  private static class LFLsCreator extends AbstractLsCreator {
+    private static class LFLsCreator extends AbstractLsCreator {
 
-    @Override
-    public Module createLSModules(boolean socket) {
-      return Modules2.mixin(
-          Modules.override(super.createLSModules(socket))
-              .with(
-                  new AbstractGenericModule() {
-                    public Class<? extends LanguageServerImpl> bindLanguageServerImpl() {
-                      return LFLanguageServer.class;
-                    }
-                  }),
-          it -> {
-            // Temporary fix for an issue of Klighd with Xtext 2.28
-            // (https://github.com/kieler/KLighD/issues/144)
-            it.bind(IGrammarAccess.class).to(KGraphGrammarAccess.class);
-            it.bind(String.class)
-                .annotatedWith(Names.named(Constants.LANGUAGE_NAME))
-                .toInstance("de.cau.cs.kieler.kgraph.text.KGraph");
-          });
+        @Override
+        public Module createLSModules(boolean socket) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        LayeredInteractiveLanguageServerExtension constraints;
+
+        RectpackingInteractiveLanguageServerExtension rectPack;
+
+        LFLanguageServerExtension lfExtension;
+
+        @Override
+        public List<ILanguageServerExtension> getLanguageServerExtensions() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Class<? extends KGraphLanguageClient> getRemoteInterface() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void onConnect() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    LayeredInteractiveLanguageServerExtension constraints;
-    RectpackingInteractiveLanguageServerExtension rectPack;
-    LFLanguageServerExtension lfExtension;
+    private static class LFLanguageRegistration implements ILanguageRegistration {
 
-    @Override
-    public List<ILanguageServerExtension> getLanguageServerExtensions() {
-      constraints = injector.getInstance(LayeredInteractiveLanguageServerExtension.class);
-      rectPack = injector.getInstance(RectpackingInteractiveLanguageServerExtension.class);
-      lfExtension = injector.getInstance(LFLanguageServerExtension.class);
-      return List.of(
-          injector.getInstance(LFRegistrationLanguageServerExtension.class),
-          constraints,
-          rectPack,
-          lfExtension);
+        @Override
+        public void bindAndRegisterLanguages() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public Class<? extends KGraphLanguageClient> getRemoteInterface() {
-      return LFLanguageClient.class;
+    private static class LFRegistrationLanguageServerExtension extends AbstractRegistrationLanguageServerExtension {
+
+        @Override
+        public List<Language> getLanguageExtensions() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public void onConnect() {
-      super.onConnect();
-      constraints.setClient((KGraphLanguageClient) languageClient);
-      rectPack.setClient((LFLanguageClient) languageClient);
-      LanguageServerMessageReporter.setClient(languageClient);
-      lfExtension.setClient((LFLanguageClient) languageClient);
-      // The following is needed because VS Code treats System.err like System.out and System.out
-      // like a shout
-      // into the void.
-      System.setOut(System.err);
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static class LFLanguageRegistration implements ILanguageRegistration {
-
-    @Override
-    public void bindAndRegisterLanguages() {
-      LFIdeSetup.doSetup();
+    public void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
-
-  private static class LFRegistrationLanguageServerExtension
-      extends AbstractRegistrationLanguageServerExtension {
-
-    @Override
-    public List<Language> getLanguageExtensions() {
-      return List.of(new Language("lf", "Lingua Franca", List.of()));
-    }
-  }
-
-  public static void main(String[] args) {
-    new LanguageDiagramServer().start();
-  }
-
-  public void start() {
-    configureAndRun(new LFLanguageRegistration(), new LFLsCreator());
-  }
 }

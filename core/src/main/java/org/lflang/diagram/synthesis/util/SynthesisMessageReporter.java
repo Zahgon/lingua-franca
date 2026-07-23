@@ -18,25 +18,18 @@ import org.lflang.generator.Range;
  */
 public class SynthesisMessageReporter extends MessageReporterBase {
 
-  @Override
-  protected void reportWithoutPosition(DiagnosticSeverity severity, String message) {
-    var status =
-        switch (severity) {
-          case Error -> IStatus.ERROR;
-          case Warning -> IStatus.WARNING;
-          case Information, Hint -> IStatus.INFO;
-        };
-    Klighd.log(new Status(status, SynthesisMessageReporter.class, message));
-  }
+    @Override
+    protected void reportWithoutPosition(DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void report(Path path, Range range, DiagnosticSeverity severity, String message) {
-    reportWithoutPosition(severity, message);
-  }
+    @Override
+    protected void report(Path path, Range range, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void reportOnNode(
-      EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
-    reportWithoutPosition(severity, message);
-  }
+    @Override
+    protected void reportOnNode(EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

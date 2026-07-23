@@ -13,29 +13,29 @@ import org.lflang.lf.Deadline;
  */
 public class DeadlineInstance {
 
-  /** Create a new deadline instance associated with the given reaction instance. */
-  public DeadlineInstance(Deadline definition, ReactionInstance reaction) {
-    if (definition.getDelay() != null) {
-      this.maxDelay = reaction.parent.getTimeValue(definition.getDelay());
-    } else {
-      this.maxDelay = TimeValue.ZERO;
+    /**
+     * Create a new deadline instance associated with the given reaction instance.
+     */
+    public DeadlineInstance(Deadline definition, ReactionInstance reaction) {
+        if (definition.getDelay() != null) {
+            this.maxDelay = reaction.parent.getTimeValue(definition.getDelay());
+        } else {
+            this.maxDelay = TimeValue.ZERO;
+        }
     }
-  }
 
-  //////////////////////////////////////////////////////
-  //// Public fields.
+    //////////////////////////////////////////////////////
+    //// Public fields.
+    /**
+     * The delay D associated with this deadline. If physical time T < logical time t + D, the
+     * deadline is met, otherwise, it is violated.
+     */
+    public final TimeValue maxDelay;
 
-  /**
-   * The delay D associated with this deadline. If physical time T < logical time t + D, the
-   * deadline is met, otherwise, it is violated.
-   */
-  public final TimeValue maxDelay;
-
-  //////////////////////////////////////////////////////
-  //// Public methods.
-
-  @Override
-  public String toString() {
-    return "DeadlineInstance " + maxDelay.toString();
-  }
+    //////////////////////////////////////////////////////
+    //// Public methods.
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

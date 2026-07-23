@@ -8,35 +8,29 @@ package org.lflang.diagram.lsp;
  * @ingroup LSP
  */
 public class NodePosition {
-  private int start; // The starting position of the node.
-  private int end; // The ending position of the node.
 
-  /**
-   * Constructs a new NodePosition with the specified start and end positions.
-   *
-   * @param start The starting position of the node.
-   * @param end The ending position of the node.
-   */
-  public NodePosition(int start, int end) {
-    this.start = start;
-    this.end = end;
-  }
+    // The starting position of the node.
+    private int start;
 
-  /**
-   * Retrieves the starting position of the node.
-   *
-   * @return The starting position of the node.
-   */
-  public int getStart() {
-    return start;
-  }
+    // The ending position of the node.
+    private int end;
 
-  /**
-   * Retrieves the ending position of the node.
-   *
-   * @return The ending position of the node.
-   */
-  public int getEnd() {
-    return end;
-  }
+    /**
+     * Constructs a new NodePosition with the specified start and end positions.
+     *
+     * @param start The starting position of the node.
+     * @param end The ending position of the node.
+     */
+    public NodePosition(int start, int end) {
+        this.start = start;
+        this.end = end;
+    }
+
+    public int getStart() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getEnd() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

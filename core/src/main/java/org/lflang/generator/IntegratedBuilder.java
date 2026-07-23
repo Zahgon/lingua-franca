@@ -28,127 +28,78 @@ import org.lflang.generator.LFGeneratorContext.Mode;
  * @ingroup Infrastructure
  */
 public class IntegratedBuilder {
-  public static final int START_PERCENT_PROGRESS = 0;
-  public static final int VALIDATED_PERCENT_PROGRESS = 33;
-  public static final int GENERATED_PERCENT_PROGRESS = 67;
-  public static final int COMPILED_PERCENT_PROGRESS = 100;
 
-  /** A `ProgressReporter` reports the progress of a build. */
-  public interface ReportProgress {
-    void apply(String message, Integer percentage);
-  }
+    public static final int START_PERCENT_PROGRESS = 0;
 
-  /* ---------------------- INJECTED DEPENDENCIES ---------------------- */
+    public static final int VALIDATED_PERCENT_PROGRESS = 33;
 
-  @Inject private IResourceValidator validator;
-  @Inject private GeneratorDelegate generator;
-  @Inject private JavaIoFileSystemAccess fileAccess;
-  @Inject private Provider<ResourceSet> resourceSetProvider;
+    public static final int GENERATED_PERCENT_PROGRESS = 67;
 
-  /* ------------------------- PUBLIC METHODS -------------------------- */
+    public static final int COMPILED_PERCENT_PROGRESS = 100;
 
-  /**
-   * Generates code from the Lingua Franca file `f`.
-   *
-   * @param uri The URI of a Lingua Franca file.
-   * @param json The JSON configuration.
-   * @param mustComplete Whether the build must be taken to completion.
-   * @param reportProgress Callback for reporting build progress.
-   * @param cancelIndicator Indicator for cancellation.
-   * @return The result of the build.
-   */
-  public GeneratorResult run(
-      URI uri,
-      String json,
-      boolean mustComplete,
-      ReportProgress reportProgress,
-      CancelIndicator cancelIndicator) {
-    fileAccess.setOutputPath(
-        FileConfig.findPackageRoot(Path.of(uri.path()), s -> {})
-            .resolve(FileConfig.DEFAULT_SRC_GEN_DIR)
-            .toString());
-    List<EObject> parseRoots = getResource(uri).getContents();
-    if (parseRoots.isEmpty()) return GeneratorResult.NOTHING;
-    MessageReporter messageReporter = new LanguageServerMessageReporter(parseRoots.get(0));
-    reportProgress.apply("Validating...", START_PERCENT_PROGRESS);
-    validate(uri, messageReporter);
-    reportProgress.apply("Code validation complete.", VALIDATED_PERCENT_PROGRESS);
-    if (cancelIndicator.isCanceled()) return GeneratorResult.CANCELLED;
-    if (messageReporter.getErrorsOccurred()) return GeneratorResult.FAILED;
-    reportProgress.apply("Generating code...", VALIDATED_PERCENT_PROGRESS);
-    return doGenerate(uri, json, mustComplete, reportProgress, cancelIndicator);
-  }
+    /**
+     * A `ProgressReporter` reports the progress of a build.
+     */
+    public interface ReportProgress {
 
-  /* ------------------------- PRIVATE METHODS ------------------------- */
-
-  /**
-   * Validates the Lingua Franca file `f`.
-   *
-   * @param uri The URI of a Lingua Franca file.
-   * @param messageReporter The error reporter.
-   */
-  private void validate(URI uri, MessageReporter messageReporter) {
-    for (Issue issue :
-        validator.validate(getResource(uri), CheckMode.ALL, CancelIndicator.NullImpl)) {
-      messageReporter
-          .atNullableLine(Path.of(uri.path()), issue.getLineNumber())
-          .report(convertSeverity(issue.getSeverity()), issue.getMessage());
+        void apply(String message, Integer percentage);
     }
-  }
 
-  /**
-   * Generates code from the contents of `f`.
-   *
-   * @param uri The URI of a Lingua Franca file.
-   * @param mustComplete Whether the build must be taken to completion.
-   * @param cancelIndicator An indicator that returns true when the build is cancelled.
-   * @return The result of the build.
-   */
-  private GeneratorResult doGenerate(
-      URI uri,
-      String json,
-      boolean mustComplete,
-      ReportProgress reportProgress,
-      CancelIndicator cancelIndicator) {
-    var resource = getResource(uri);
-    LFGeneratorContext context =
-        new MainContext(
-            mustComplete ? Mode.LSP_SLOW : LFGeneratorContext.Mode.LSP_MEDIUM,
-            cancelIndicator,
-            reportProgress,
-            getArgs(json),
-            resource,
-            fileAccess,
-            fileConfig -> new LanguageServerMessageReporter(resource.getContents().get(0)));
-    generator.generate(getResource(uri), fileAccess, context);
-    return context.getResult();
-  }
+    /* ---------------------- INJECTED DEPENDENCIES ---------------------- */
+    @Inject
+    private IResourceValidator validator;
 
-  /**
-   * Returns the resource corresponding to `uri`.
-   *
-   * @param uri The URI of a Lingua Franca file.
-   * @return The resource corresponding to `uri`.
-   */
-  public Resource getResource(URI uri) {
-    return resourceSetProvider.get().getResource(uri, true);
-  }
+    @Inject
+    private GeneratorDelegate generator;
 
-  static DiagnosticSeverity convertSeverity(Severity severity) {
-    return switch (severity) {
-      case ERROR -> DiagnosticSeverity.Error;
-      case WARNING -> DiagnosticSeverity.Warning;
-      case INFO -> DiagnosticSeverity.Information;
-      case IGNORE -> DiagnosticSeverity.Hint;
-    };
-  }
+    @Inject
+    private JavaIoFileSystemAccess fileAccess;
 
-  /** Return arguments to feed to the code generator. Currently, no arguments are being set. */
-  protected GeneratorArguments getArgs(String jsonString) {
-    if (jsonString == null || jsonString.isBlank()) {
-      return GeneratorArguments.none();
+    @Inject
+    private Provider<ResourceSet> resourceSetProvider;
+
+    /* ------------------------- PUBLIC METHODS -------------------------- */
+    public GeneratorResult run(URI uri, String json, boolean mustComplete, ReportProgress reportProgress, CancelIndicator cancelIndicator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    var json = JsonParser.parseString(jsonString).getAsJsonObject();
-    return new GeneratorArguments(false, null, false, json, false, false, null, List.of());
-  }
+
+    /* ------------------------- PRIVATE METHODS ------------------------- */
+    /**
+     * Validates the Lingua Franca file `f`.
+     *
+     * @param uri The URI of a Lingua Franca file.
+     * @param messageReporter The error reporter.
+     */
+    private void validate(URI uri, MessageReporter messageReporter) {
+        for (Issue issue : validator.validate(getResource(uri), CheckMode.ALL, CancelIndicator.NullImpl)) {
+            messageReporter.atNullableLine(Path.of(uri.path()), issue.getLineNumber()).report(convertSeverity(issue.getSeverity()), issue.getMessage());
+        }
+    }
+
+    /**
+     * Generates code from the contents of `f`.
+     *
+     * @param uri The URI of a Lingua Franca file.
+     * @param mustComplete Whether the build must be taken to completion.
+     * @param cancelIndicator An indicator that returns true when the build is cancelled.
+     * @return The result of the build.
+     */
+    private GeneratorResult doGenerate(URI uri, String json, boolean mustComplete, ReportProgress reportProgress, CancelIndicator cancelIndicator) {
+        var resource = getResource(uri);
+        LFGeneratorContext context = new MainContext(mustComplete ? Mode.LSP_SLOW : LFGeneratorContext.Mode.LSP_MEDIUM, cancelIndicator, reportProgress, getArgs(json), resource, fileAccess, fileConfig -> new LanguageServerMessageReporter(resource.getContents().get(0)));
+        generator.generate(getResource(uri), fileAccess, context);
+        return context.getResult();
+    }
+
+    public Resource getResource(URI uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static DiagnosticSeverity convertSeverity(Severity severity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected GeneratorArguments getArgs(String jsonString) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

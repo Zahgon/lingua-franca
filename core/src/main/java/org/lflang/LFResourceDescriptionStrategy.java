@@ -25,49 +25,38 @@ import org.lflang.util.ImportUtil;
  */
 public class LFResourceDescriptionStrategy extends DefaultResourceDescriptionStrategy {
 
-  /** Key used in user data attached to description of a Model. */
-  public static final String INCLUDES = "includes";
+    /**
+     * Key used in user data attached to description of a Model.
+     */
+    public static final String INCLUDES = "includes";
 
-  /**
-   * Delimiter used in the values associated with INCLUDES keys in the user-data descriptions of
-   * Models.
-   */
-  public static final String DELIMITER = ",";
+    /**
+     * Delimiter used in the values associated with INCLUDES keys in the user-data descriptions of
+     * Models.
+     */
+    public static final String DELIMITER = ",";
 
-  @Inject private ImportUriResolver uriResolver;
+    @Inject
+    private ImportUriResolver uriResolver;
 
-  @Override
-  public boolean createEObjectDescriptions(
-      EObject eObject, IAcceptor<IEObjectDescription> acceptor) {
-    if (eObject instanceof Model) {
-      this.createEObjectDescriptionForModel((Model) eObject, acceptor);
-      return true;
-    } else {
-      return super.createEObjectDescriptions(eObject, acceptor);
+    @Override
+    public boolean createEObjectDescriptions(EObject eObject, IAcceptor<IEObjectDescription> acceptor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Build an index containing the strings of the URIs imported resources.
-   *
-   * <p>All the URIs are added to comma-separated string and stored under the key "includes" in the
-   * userData map of the object description.
-   */
-  private void createEObjectDescriptionForModel(
-      Model model, IAcceptor<IEObjectDescription> acceptor) {
-    var uris =
-        model.getImports().stream()
-            .map(
-                importObj -> {
-                  return (importObj.getImportURI() != null)
-                      ? importObj.getImportURI()
-                      : ImportUtil.buildPackageURI(
-                          importObj.getImportPackage(),
-                          model.eResource()); // Use the resolved import string
-                })
-            .collect(Collectors.joining(DELIMITER));
-    var userData = Map.of(INCLUDES, uris);
-    QualifiedName qname = QualifiedName.create(model.eResource().getURI().toString());
-    acceptor.accept(EObjectDescription.create(qname, model, userData));
-  }
+    /**
+     * Build an index containing the strings of the URIs imported resources.
+     *
+     * <p>All the URIs are added to comma-separated string and stored under the key "includes" in the
+     * userData map of the object description.
+     */
+    private void createEObjectDescriptionForModel(Model model, IAcceptor<IEObjectDescription> acceptor) {
+        var uris = model.getImports().stream().map(importObj -> {
+            return (importObj.getImportURI() != null) ? importObj.getImportURI() : ImportUtil.buildPackageURI(importObj.getImportPackage(), // Use the resolved import string
+            model.eResource());
+        }).collect(Collectors.joining(DELIMITER));
+        var userData = Map.of(INCLUDES, uris);
+        QualifiedName qname = QualifiedName.create(model.eResource().getURI().toString());
+        acceptor.accept(EObjectDescription.create(qname, model, userData));
+    }
 }

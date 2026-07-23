@@ -36,57 +36,39 @@ import org.lflang.lf.LfFactory;
  * }
  * ```
  */
-public final class CargoDependenciesProperty
-    extends TargetProperty<Map<String, CargoDependencySpec>, CargoDependenciesPropertyType> {
+public final class CargoDependenciesProperty extends TargetProperty<Map<String, CargoDependencySpec>, CargoDependenciesPropertyType> {
 
-  /** Singleton target property instance. */
-  public static final CargoDependenciesProperty INSTANCE = new CargoDependenciesProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final CargoDependenciesProperty INSTANCE = new CargoDependenciesProperty();
 
-  private CargoDependenciesProperty() {
-    super(new CargoDependenciesPropertyType());
-  }
-
-  @Override
-  public Map<String, CargoDependencySpec> initialValue() {
-    return new HashMap<>();
-  }
-
-  @Override
-  protected Map<String, CargoDependencySpec> fromAst(Element node, MessageReporter reporter) {
-    Map<String, CargoDependencySpec> map = null;
-    try {
-      map = CargoDependencySpec.parseAll(node);
-    } catch (InvalidLfSourceException e) {
-      reporter.at(e.getNode()).error(e.getMessage());
+    private CargoDependenciesProperty() {
+        super(new CargoDependenciesPropertyType());
     }
-    return map;
-  }
 
-  @Override
-  protected Map<String, CargoDependencySpec> fromString(String string, MessageReporter reporter) {
-    throw new UnsupportedOperationException("Not supported yet.");
-  }
-
-  @Override
-  public Element toAstElement(Map<String, CargoDependencySpec> value) {
-    if (value.size() == 0) {
-      return null;
-    } else {
-      Element e = LfFactory.eINSTANCE.createElement();
-      KeyValuePairs kvp = LfFactory.eINSTANCE.createKeyValuePairs();
-      for (var ent : value.entrySet()) {
-        KeyValuePair pair = LfFactory.eINSTANCE.createKeyValuePair();
-        pair.setName(ent.getKey());
-        pair.setValue(CargoDependencySpec.extractSpec(ent.getValue()));
-        kvp.getPairs().add(pair);
-      }
-      e.setKeyvalue(kvp);
-      return e;
+    @Override
+    public Map<String, CargoDependencySpec> initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public String name() {
-    return "cargo-dependencies";
-  }
+    @Override
+    protected Map<String, CargoDependencySpec> fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected Map<String, CargoDependencySpec> fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Element toAstElement(Map<String, CargoDependencySpec> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

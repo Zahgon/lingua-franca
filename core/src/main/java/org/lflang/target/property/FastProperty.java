@@ -15,44 +15,22 @@ import org.lflang.target.TargetConfig;
  */
 public final class FastProperty extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final FastProperty INSTANCE = new FastProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final FastProperty INSTANCE = new FastProperty();
 
-  private FastProperty() {
-    super();
-  }
-
-  @Override
-  public String name() {
-    return "fast";
-  }
-
-  @Override
-  public void validate(TargetConfig config, MessageReporter reporter) {
-    var pair = config.lookup(this);
-    if (config.isSet(this) && config.isFederated()) {
-      reporter
-          .at(pair, Literals.KEY_VALUE_PAIR__NAME)
-          .error("The fast target property is incompatible with federated programs.");
+    private FastProperty() {
+        super();
     }
 
-    if (config.target != Target.CPP) {
-      // Check for physical actions
-      for (Reactor reactor : ASTUtils.getAllReactors(config.getMainResource())) {
-        // Check to see if the program has a physical action in a reactor
-        for (Action action : reactor.getActions()) {
-          if (action.getOrigin().equals(ActionOrigin.PHYSICAL)) {
-            reporter
-                .at(pair, Literals.KEY_VALUE_PAIR__NAME)
-                .error(
-                    String.format(
-                        "In the %s target, the fast target property is incompatible with physical"
-                            + " actions.",
-                        config.target.toString()));
-            break;
-          }
-        }
-      }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void validate(TargetConfig config, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

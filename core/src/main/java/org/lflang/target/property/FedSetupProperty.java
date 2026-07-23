@@ -12,35 +12,37 @@ import org.lflang.util.StringUtil;
  */
 public class FedSetupProperty extends TargetProperty<String, PrimitiveType> {
 
-  /** Singleton target property instance. */
-  public static final FedSetupProperty INSTANCE = new FedSetupProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final FedSetupProperty INSTANCE = new FedSetupProperty();
 
-  private FedSetupProperty() {
-    super(PrimitiveType.FILE);
-  }
+    private FedSetupProperty() {
+        super(PrimitiveType.FILE);
+    }
 
-  @Override
-  public String initialValue() {
-    return null;
-  }
+    @Override
+    public String initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected String fromAst(Element node, MessageReporter reporter) {
-    return StringUtil.removeQuotes(ASTUtils.elementToSingleString(node));
-  }
+    @Override
+    protected String fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected String fromString(String string, MessageReporter reporter) {
-    return string;
-  }
+    @Override
+    protected String fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(String value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    public Element toAstElement(String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "_fed_setup"; // FIXME: follow kebab case convention
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

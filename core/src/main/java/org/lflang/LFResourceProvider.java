@@ -11,15 +11,14 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
  * @ingroup Infrastructure
  */
 public class LFResourceProvider {
-  /** Injected resource set provider. */
-  @Inject private Provider<ResourceSet> resourceSetProvider;
 
-  /**
-   * Return a resource set obtained from the injected provider.
-   *
-   * @return
-   */
-  public ResourceSet getResourceSet() {
-    return this.resourceSetProvider.get();
-  }
+    /**
+     * Injected resource set provider.
+     */
+    @Inject
+    private Provider<ResourceSet> resourceSetProvider;
+
+    public ResourceSet getResourceSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

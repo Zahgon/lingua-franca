@@ -17,36 +17,30 @@ import org.lflang.generator.Range;
  */
 public class StandaloneMessageReporter extends MessageReporterBase {
 
-  @Inject private StandaloneIssueAcceptor issueAcceptor;
+    @Inject
+    private StandaloneIssueAcceptor issueAcceptor;
 
-  static Severity convertSeverity(DiagnosticSeverity severity) {
-    return switch (severity) {
-      case Error -> Severity.ERROR;
-      case Warning -> Severity.WARNING;
-      case Information, Hint -> Severity.INFO;
-    };
-  }
+    static Severity convertSeverity(DiagnosticSeverity severity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void reportOnNode(
-      EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
-    issueAcceptor.accept(convertSeverity(severity), message, node, feature, 0, null);
-  }
+    @Override
+    protected void reportOnNode(EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void report(Path path, Range range, DiagnosticSeverity severity, String message) {
-    LfIssue issue = new LfIssue(message, convertSeverity(severity), path, range);
-    issueAcceptor.accept(issue);
-  }
+    @Override
+    protected void report(Path path, Range range, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void reportWithoutPosition(DiagnosticSeverity severity, String message) {
-    LfIssue issue = new LfIssue(message, convertSeverity(severity), null, null);
-    issueAcceptor.accept(issue);
-  }
+    @Override
+    protected void reportWithoutPosition(DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean getErrorsOccurred() {
-    return issueAcceptor.getErrorsOccurred();
-  }
+    @Override
+    public boolean getErrorsOccurred() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -15,31 +15,29 @@ import org.lflang.generator.Range;
  */
 public class SynchronizedMessageReporter extends MessageReporterBase {
 
-  private final MessageReporter parent;
+    private final MessageReporter parent;
 
-  public SynchronizedMessageReporter(MessageReporter parent) {
-    this.parent = parent;
-  }
+    public SynchronizedMessageReporter(MessageReporter parent) {
+        this.parent = parent;
+    }
 
-  @Override
-  protected synchronized void reportOnNode(
-      EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
-    parent.at(node).report(severity, message);
-  }
+    @Override
+    protected synchronized void reportOnNode(EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected synchronized void report(
-      Path path, Range range, DiagnosticSeverity severity, String message) {
-    parent.at(path, range).report(severity, message);
-  }
+    @Override
+    protected synchronized void report(Path path, Range range, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected synchronized void reportWithoutPosition(DiagnosticSeverity severity, String message) {
-    parent.nowhere().report(severity, message);
-  }
+    @Override
+    protected synchronized void reportWithoutPosition(DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public synchronized boolean getErrorsOccurred() {
-    return parent.getErrorsOccurred();
-  }
+    @Override
+    public synchronized boolean getErrorsOccurred() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

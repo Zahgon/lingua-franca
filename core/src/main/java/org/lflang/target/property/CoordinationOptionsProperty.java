@@ -13,107 +13,86 @@ import org.lflang.target.property.type.DictionaryType.DictionaryElement;
 import org.lflang.target.property.type.PrimitiveType;
 import org.lflang.target.property.type.TargetPropertyType;
 
-/** Key-value pairs giving options for clock synchronization. */
-public final class CoordinationOptionsProperty
-    extends TargetProperty<CoordinationOptions, DictionaryType> {
-
-  /** Singleton target property instance. */
-  public static final CoordinationOptionsProperty INSTANCE = new CoordinationOptionsProperty();
-
-  private CoordinationOptionsProperty() {
-    super(DictionaryType.COORDINATION_OPTION_DICT);
-  }
-
-  @Override
-  public CoordinationOptions initialValue() {
-    return new CoordinationOptions();
-  }
-
-  @Override
-  public CoordinationOptions fromAst(Element node, MessageReporter reporter) {
-    var options = new CoordinationOptions();
-    for (KeyValuePair entry : node.getKeyvalue().getPairs()) {
-      CoordinationOption option =
-          (CoordinationOption) DictionaryType.COORDINATION_OPTION_DICT.forName(entry.getName());
-      if (option != null && option.equals(CoordinationOption.ADVANCE_MESSAGE_INTERVAL)) {
-        options.advanceMessageInterval = ASTUtils.toTimeValue(entry.getValue());
-      }
-    }
-    return options;
-  }
-
-  @Override
-  protected CoordinationOptions fromString(String string, MessageReporter reporter) {
-    throw new UnsupportedOperationException("Not supported yet.");
-  }
-
-  @Override
-  public Element toAstElement(CoordinationOptions value) {
-    Element e = LfFactory.eINSTANCE.createElement();
-    KeyValuePairs kvp = LfFactory.eINSTANCE.createKeyValuePairs();
-    for (CoordinationOption opt : CoordinationOption.values()) {
-      KeyValuePair pair = LfFactory.eINSTANCE.createKeyValuePair();
-      pair.setName(opt.toString());
-      if (opt == CoordinationOption.ADVANCE_MESSAGE_INTERVAL) {
-        if (value.advanceMessageInterval == null) {
-          continue;
-        }
-        pair.setValue(ASTUtils.toElement(value.advanceMessageInterval));
-      }
-      kvp.getPairs().add(pair);
-    }
-    e.setKeyvalue(kvp);
-    if (kvp.getPairs().isEmpty()) {
-      return null;
-    }
-    return e;
-  }
-
-  @Override
-  public String name() {
-    return "coordination-options";
-  }
-
-  /** Settings related to coordination of federated execution. */
-  public static class CoordinationOptions {
+/**
+ * Key-value pairs giving options for clock synchronization.
+ */
+public final class CoordinationOptionsProperty extends TargetProperty<CoordinationOptions, DictionaryType> {
 
     /**
-     * For centralized coordination, if a federate has a physical action that can trigger an output,
-     * directly or indirectly, then it will send NET (next event tag) messages to the RTI
-     * periodically as its physical clock advances. This option sets the amount of time to wait
-     * between sending such messages. Increasing this value results in downstream federates that lag
-     * further behind physical time (if the "after" delays are insufficient). The default is null,
-     * which means it is up the implementation to choose an interval.
+     * Singleton target property instance.
      */
-    public TimeValue advanceMessageInterval = null;
-  }
+    public static final CoordinationOptionsProperty INSTANCE = new CoordinationOptionsProperty();
 
-  /**
-   * Coordination options.
-   *
-   * @author Edward A. Lee
-   */
-  public enum CoordinationOption implements DictionaryElement {
-    ADVANCE_MESSAGE_INTERVAL("advance-message-interval", PrimitiveType.TIME_VALUE);
-
-    public final PrimitiveType type;
-
-    private final String description;
-
-    CoordinationOption(String alias, PrimitiveType type) {
-      this.description = alias;
-      this.type = type;
+    private CoordinationOptionsProperty() {
+        super(DictionaryType.COORDINATION_OPTION_DICT);
     }
 
-    /** Return the description of this dictionary element. */
     @Override
-    public String toString() {
-      return this.description;
+    public CoordinationOptions initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Return the type associated with this dictionary element. */
-    public TargetPropertyType getType() {
-      return this.type;
+    @Override
+    public CoordinationOptions fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    protected CoordinationOptions fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Element toAstElement(CoordinationOptions value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Settings related to coordination of federated execution.
+     */
+    public static class CoordinationOptions {
+
+        /**
+         * For centralized coordination, if a federate has a physical action that can trigger an output,
+         * directly or indirectly, then it will send NET (next event tag) messages to the RTI
+         * periodically as its physical clock advances. This option sets the amount of time to wait
+         * between sending such messages. Increasing this value results in downstream federates that lag
+         * further behind physical time (if the "after" delays are insufficient). The default is null,
+         * which means it is up the implementation to choose an interval.
+         */
+        public TimeValue advanceMessageInterval = null;
+    }
+
+    /**
+     * Coordination options.
+     *
+     * @author Edward A. Lee
+     */
+    public enum CoordinationOption implements DictionaryElement {
+
+        ADVANCE_MESSAGE_INTERVAL("advance-message-interval", PrimitiveType.TIME_VALUE);
+
+        public final PrimitiveType type;
+
+        private final String description;
+
+        CoordinationOption(String alias, PrimitiveType type) {
+            this.description = alias;
+            this.type = type;
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public TargetPropertyType getType() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

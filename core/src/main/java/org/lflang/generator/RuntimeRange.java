@@ -109,327 +109,157 @@ import java.util.Set;
  */
 public class RuntimeRange<T extends NamedInstance<?>> implements Comparable<RuntimeRange<?>> {
 
-  /**
-   * Create a new range representing the full width of the specified instance with no interleaving.
-   * The instances will be a list with the specified instance first, its parent next, and on up the
-   * hierarchy until the depth 1 parent (the top-level reactor is not included because it can never
-   * be a bank).
-   *
-   * @param instance The instance.
-   * @param interleaved A list of parents that are interleaved or null if none.
-   */
-  public RuntimeRange(T instance, Set<ReactorInstance> interleaved) {
-    this(instance, 0, 0, interleaved);
-  }
-
-  /**
-   * Create a new range representing a range of the specified instance with no interleaving. The
-   * instances will be a list with the specified instance first, its parent next, and on up the
-   * hierarchy until the depth 1 parent (the top-level reactor is not included because it can never
-   * be a bank).
-   *
-   * @param instance The instance over which this is a range (port, reaction, etc.)
-   * @param start The starting index for the range.
-   * @param width The width of the range or 0 to specify the maximum possible width.
-   * @param interleaved A list of parents that are interleaved or null if none.
-   */
-  public RuntimeRange(T instance, int start, int width, Set<ReactorInstance> interleaved) {
-    this.instance = instance;
-    this.start = start;
-    if (interleaved != null) {
-      this._interleaved.addAll(interleaved);
+    /**
+     * Create a new range representing the full width of the specified instance with no interleaving.
+     * The instances will be a list with the specified instance first, its parent next, and on up the
+     * hierarchy until the depth 1 parent (the top-level reactor is not included because it can never
+     * be a bank).
+     *
+     * @param instance The instance.
+     * @param interleaved A list of parents that are interleaved or null if none.
+     */
+    public RuntimeRange(T instance, Set<ReactorInstance> interleaved) {
+        this(instance, 0, 0, interleaved);
     }
 
-    int maxWidth = instance.width; // Initial value.
-    NamedInstance<?> parent = instance.parent;
-    while (parent.depth > 0) {
-      maxWidth *= parent.width;
-      parent = parent.parent;
-    }
-    this.maxWidth = maxWidth;
-
-    if (width > 0 && width + start < maxWidth) {
-      this.width = width;
-    } else {
-      this.width = maxWidth - start;
-    }
-  }
-
-  //////////////////////////////////////////////////////////
-  //// Public variables
-
-  /** The instance that this is a range of. */
-  public final T instance;
-
-  /** The start offset of this range. */
-  public final int start;
-
-  /** The maximum width of any range with this instance. */
-  public final int maxWidth;
-
-  /** The width of this range. */
-  public final int width;
-
-  //////////////////////////////////////////////////////////
-  //// Public methods
-
-  /**
-   * Compare ranges by first comparing their start offset, and then, if these are equal, comparing
-   * their widths. This comparison is meaningful only for ranges that have the same instances. Note
-   * that this can return 0 even if equals() does not return true.
-   *
-   * @param o The range to compare to.
-   */
-  @Override
-  public int compareTo(RuntimeRange<?> o) {
-    if (start < o.start) {
-      return -1;
-    } else if (start == o.start) {
-      return Integer.compare(width, o.width);
-    } else {
-      return 1;
-    }
-  }
-
-  /**
-   * Return a new RuntimeRange that is identical to this range but with width reduced to the
-   * specified width. If the new width is greater than or equal to the width of this range, then
-   * return this range. If the newWidth is 0 or negative, return null.
-   *
-   * @param newWidth The new width.
-   */
-  public RuntimeRange<T> head(int newWidth) {
-    if (newWidth >= width) return this;
-    if (newWidth <= 0) return null;
-    return new RuntimeRange<>(instance, start, newWidth, _interleaved);
-  }
-
-  /**
-   * Return the list of <strong>natural identifiers</strong> for the runtime instances in this
-   * range. Each returned identifier is an integer representation of the mixed-radix number [d0, ...
-   * , dn] with radices [w0, ... , wn], where d0 is the bank or channel index of this RuntimeRange's
-   * instance, which has width w0, and dn is the bank index of its topmost parent below the
-   * top-level (main) reactor, which has width wn. The depth of this RuntimeRange's instance,
-   * therefore, is n - 1. The order of the returned list is the order in which the runtime instances
-   * should be iterated.
-   */
-  public List<Integer> instances() {
-    List<Integer> result = new ArrayList<>(width);
-    MixedRadixInt mr = startMR();
-    int count = 0;
-    while (count++ < width) {
-      result.add(mr.get());
-      mr.increment();
-    }
-    return result;
-  }
-
-  /**
-   * Return a list containing the instance for this range and all of its parents, not including the
-   * top level reactor, in the order in which their banks and multiport channels should be iterated.
-   * For each depth at which the connection is interleaved, that parent will appear before this
-   * instance in depth order (shallower to deeper). For each depth at which the connection is not
-   * interleaved, that parent will appear after this instance in reverse depth order (deeper to
-   * shallower).
-   */
-  public List<NamedInstance<?>> iterationOrder() {
-    ArrayList<NamedInstance<?>> result = new ArrayList<>();
-    result.add(instance);
-    ReactorInstance parent = instance.parent;
-    while (parent.depth > 0) {
-      if (_interleaved.contains(parent)) {
-        // Put the parent at the head of the list.
-        result.add(0, parent);
-      } else {
-        result.add(parent);
-      }
-      parent = parent.parent;
-    }
-    return result;
-  }
-
-  /**
-   * Return a range that is the subset of this range that overlaps with the specified range or null
-   * if there is no overlap.
-   */
-  public RuntimeRange<?> overlap(RuntimeRange<?> range) {
-    // If either width is unknown, return this range.
-    if (width < 0 || range.width < 0) return this;
-    if (!overlaps(range)) return null;
-    int newStart = Math.max(start, range.start);
-    int newEnd = Math.min(start + width, range.start + range.width);
-    return tail(newStart - start).head(newEnd - newStart);
-  }
-
-  /**
-   * Return true if the specified range has the same instance as this range and the ranges overlap.
-   *
-   * @param range The range to check for overlap.
-   */
-  public boolean overlaps(RuntimeRange<?> range) {
-    if (!instance.equals(range.instance)) return false;
-    return start < range.start + range.width && start + width > range.start;
-  }
-
-  /**
-   * Return a set of identifiers for runtime instances of a parent of this {@link RuntimeRange}'s
-   * instance `n` levels above this {@link RuntimeRange}'s instance. If `n == 1`, for
-   * example, then this return the identifiers for the parent ReactorInstance.
-   *
-   * This returns a list of <i>natural identifiers</i>, as defined below, for the instances
-   * within the range.
-   *
-   * The resulting list can be used to count the number of distinct runtime instances of this
-   * RuntimeRange's instance (using `n == 0`) or any of its parents that lie within the range
-   * and to provide an index into an array of runtime instances.
-   *
-   * Each <i>natural identifier</i> is the integer value of a mixed-radix number defined as
-   * follows:
-   *
-   * * The low-order digit is the index of the runtime instance of `i` within its
-   *       container. If the {@link NamedInstance} is a `PortInstance`, this will be the
-   *       multiport channel or `0` if it is not a multiport. If the NamedInstance is a
-   *       ReactorInstance, then it will be the bank index or `0` if the reactor is not a
-   *       bank. The radix for this digit will be the multiport width or bank width or 1 if the
-   *       NamedInstance is neither a multiport nor a bank.
-   * * The next digit will be the bank index of the container of the specified {@link
-   *       NamedInstance} or `0` if it is not a bank.
-   * * The remaining digits will be bank indices of containers up to but not including the
-   *       top-level reactor (there is no point in including the top-level reactor because it is
-   *       never a bank).
-   * * Each index that is returned can be used as an index into an array of runtime instances
-   *       that is assumed to be in a <i>natural order</i>.
-   *
-   * @param n The number of levels up of the parent. This is required to be less than the depth of
-   *     this RuntimeRange's instance or an exception will be thrown.
-   */
-  public Set<Integer> parentInstances(int n) {
-    Set<Integer> result = new LinkedHashSet<>(width);
-    MixedRadixInt mr = startMR();
-    int count = 0;
-    while (count++ < width) {
-      result.add(mr.get(n));
-      mr.increment();
-    }
-    return result;
-  }
-
-  /**
-   * Return the nearest containing ReactorInstance for this instance. If this instance is a
-   * ReactorInstance, then return it. Otherwise, return its parent.
-   */
-  public ReactorInstance parentReactor() {
-    if (instance instanceof ReactorInstance) {
-      return (ReactorInstance) instance;
-    } else {
-      return instance.getParent();
-    }
-  }
-
-  /**
-   * Return the permutation vector that indicates the order in which the digits of the permuted
-   * mixed-radix representations of indices in this range should be incremented.
-   */
-  public List<Integer> permutation() {
-    List<Integer> result = new ArrayList<>(instance.depth);
-    // Populate the result with default zeros.
-    for (int i = 0; i < instance.depth; i++) {
-      result.add(0);
-    }
-    int count = 0;
-    for (NamedInstance<?> i : iterationOrder()) {
-      result.set(count++, instance.depth - i.depth);
-    }
-    return result;
-  }
-
-  /**
-   * Return the radixes vector containing the width of this instance followed by the widths of its
-   * containers, not including the top level, which always has radix 1 and value 0.
-   */
-  public List<Integer> radixes() {
-    List<Integer> result = new ArrayList<>(instance.depth);
-    int width = instance.width;
-    // If the width cannot be determined, assume 1.
-    if (width < 0) width = 1;
-    result.add(width);
-    ReactorInstance p = instance.getParent();
-    while (p != null && p.getDepth() > 0) {
-      width = p.getWidth();
-      // If the width cannot be determined, assume 1.
-      if (width < 0) width = 1;
-      result.add(width);
-      p = p.getParent();
-    }
-    return result;
-  }
-
-  /**
-   * Return the start as a new permuted mixed-radix number. For any instance that is neither a
-   * multiport nor a bank, the corresponding digit will be 0.
-   */
-  public MixedRadixInt startMR() {
-    MixedRadixInt result = new MixedRadixInt(null, radixes(), permutation());
-    result.setMagnitude(start);
-    return result;
-  }
-
-  /**
-   * Return a new range that represents the leftover elements starting at the specified offset
-   * relative to start. If start + offset is greater than or equal to the width, then this returns
-   * null. If this offset is 0 then this returns this range unmodified.
-   *
-   * @param offset The number of elements to consume.
-   */
-  public RuntimeRange<T> tail(int offset) {
-    if (offset == 0) return this;
-    if (offset >= width) return null;
-    return new RuntimeRange<>(instance, start + offset, width - offset, _interleaved);
-  }
-
-  /**
-   * Toggle the interleaved status of the specified reactor, which is assumed to be a parent of the
-   * instance of this range. If it was previously interleaved, make it not interleaved and vice
-   * versa. This returns a new RuntimeRange.
-   *
-   * @param reactor The parent reactor at which to toggle interleaving.
-   */
-  public RuntimeRange<T> toggleInterleaved(ReactorInstance reactor) {
-    Set<ReactorInstance> newInterleaved = new HashSet<>(_interleaved);
-    if (_interleaved.contains(reactor)) {
-      newInterleaved.remove(reactor);
-    } else {
-      newInterleaved.add(reactor);
-    }
-    return new RuntimeRange<>(instance, start, width, newInterleaved);
-  }
-
-  @Override
-  public String toString() {
-    return instance.getFullName() + "(" + start + "," + width + ")";
-  }
-
-  //////////////////////////////////////////////////////////
-  //// Protected variables
-
-  /** Record of which levels are interleaved. */
-  Set<ReactorInstance> _interleaved = new HashSet<>();
-
-  //////////////////////////////////////////////////////////
-  //// Public inner classes
-
-  /** Special case of RuntimeRange for PortInstance. */
-  public static class Port extends RuntimeRange<PortInstance> {
-    public Port(PortInstance instance) {
-      super(instance, null);
+    /**
+     * Create a new range representing a range of the specified instance with no interleaving. The
+     * instances will be a list with the specified instance first, its parent next, and on up the
+     * hierarchy until the depth 1 parent (the top-level reactor is not included because it can never
+     * be a bank).
+     *
+     * @param instance The instance over which this is a range (port, reaction, etc.)
+     * @param start The starting index for the range.
+     * @param width The width of the range or 0 to specify the maximum possible width.
+     * @param interleaved A list of parents that are interleaved or null if none.
+     */
+    public RuntimeRange(T instance, int start, int width, Set<ReactorInstance> interleaved) {
+        this.instance = instance;
+        this.start = start;
+        if (interleaved != null) {
+            this._interleaved.addAll(interleaved);
+        }
+        // Initial value.
+        int maxWidth = instance.width;
+        NamedInstance<?> parent = instance.parent;
+        while (parent.depth > 0) {
+            maxWidth *= parent.width;
+            parent = parent.parent;
+        }
+        this.maxWidth = maxWidth;
+        if (width > 0 && width + start < maxWidth) {
+            this.width = width;
+        } else {
+            this.width = maxWidth - start;
+        }
     }
 
-    public Port(PortInstance instance, Set<ReactorInstance> interleaved) {
-      super(instance, interleaved);
+    //////////////////////////////////////////////////////////
+    //// Public variables
+    /**
+     * The instance that this is a range of.
+     */
+    public final T instance;
+
+    /**
+     * The start offset of this range.
+     */
+    public final int start;
+
+    /**
+     * The maximum width of any range with this instance.
+     */
+    public final int maxWidth;
+
+    /**
+     * The width of this range.
+     */
+    public final int width;
+
+    //////////////////////////////////////////////////////////
+    //// Public methods
+    @Override
+    public int compareTo(RuntimeRange<?> o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Port(PortInstance instance, int start, int width, Set<ReactorInstance> interleaved) {
-      super(instance, start, width, interleaved);
+    public RuntimeRange<T> head(int newWidth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public List<Integer> instances() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<NamedInstance<?>> iterationOrder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public RuntimeRange<?> overlap(RuntimeRange<?> range) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean overlaps(RuntimeRange<?> range) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Set<Integer> parentInstances(int n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ReactorInstance parentReactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Integer> permutation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Integer> radixes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public MixedRadixInt startMR() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public RuntimeRange<T> tail(int offset) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public RuntimeRange<T> toggleInterleaved(ReactorInstance reactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    //////////////////////////////////////////////////////////
+    //// Protected variables
+    /**
+     * Record of which levels are interleaved.
+     */
+    Set<ReactorInstance> _interleaved = new HashSet<>();
+
+    //////////////////////////////////////////////////////////
+    //// Public inner classes
+    /**
+     * Special case of RuntimeRange for PortInstance.
+     */
+    public static class Port extends RuntimeRange<PortInstance> {
+
+        public Port(PortInstance instance) {
+            super(instance, null);
+        }
+
+        public Port(PortInstance instance, Set<ReactorInstance> interleaved) {
+            super(instance, interleaved);
+        }
+
+        public Port(PortInstance instance, int start, int width, Set<ReactorInstance> interleaved) {
+            super(instance, start, width, interleaved);
+        }
+    }
 }

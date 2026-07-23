@@ -1,29 +1,30 @@
-/*************
- * Copyright (c) 2021, TU Dresden.
+/**
+ * **********
+ *  Copyright (c) 2021, TU Dresden.
  *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
  *
- * 1. Redistributions of source code must retain the above copyright notice,
- * this list of conditions and the following disclaimer.
+ *  1. Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
  *
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- * this list of conditions and the following disclaimer in the documentation
- * and/or other materials provided with the distribution.
+ *  2. Redistributions in binary form must reproduce the above copyright notice,
+ *  this list of conditions and the following disclaimer in the documentation
+ *  and/or other materials provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
- * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
- * POSSIBILITY OF SUCH DAMAGE.
- ***************/
-
+ *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ *  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ *  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ *  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+ *  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ *  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ *  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ *  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ *  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ *  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ *  POSSIBILITY OF SUCH DAMAGE.
+ * *************
+ */
 package org.lflang.validation;
 
 import java.nio.file.Path;
@@ -50,54 +51,27 @@ import org.lflang.generator.Range;
  */
 public class ValidatorMessageReporter extends MessageReporterBase {
 
-  private final ValidationMessageAcceptor acceptor;
-  private final BaseLFValidator.ValidatorStateAccess validatorState;
+    private final ValidationMessageAcceptor acceptor;
 
-  public ValidatorMessageReporter(
-      ValidationMessageAcceptor acceptor, BaseLFValidator.ValidatorStateAccess stateAccess) {
-    this.acceptor = acceptor;
-    this.validatorState = stateAccess;
-  }
+    private final BaseLFValidator.ValidatorStateAccess validatorState;
 
-  @Override
-  protected void reportWithoutPosition(DiagnosticSeverity severity, String message) {
-    reportOnNode(validatorState.getCurrentObject(), severity, message);
-  }
-
-  /**
-   * Report the given message as an error on the current object.
-   *
-   * <p>Unfortunately, there is no way to provide a path and a line number to the
-   * ValidationMessageAcceptor as messages can only be reported directly as EObjects. While it is
-   * not an ideal solution, this method composes a messages indicating the location of the error and
-   * reports this on the object currently under validation. This way, the error message is not lost,
-   * but it is not necessarily reported precisely at the location of the actual error.
-   */
-  @Override
-  protected void report(Path path, Range range, DiagnosticSeverity severity, String message) {
-    String fullMessage =
-        message
-            + " (Reported from "
-            + path
-            + " on line "
-            + range.getStartInclusive().getOneBasedLine()
-            + ")";
-    reportOnNode(validatorState.getCurrentObject(), severity, fullMessage);
-  }
-
-  @Override
-  protected void reportOnNode(
-      EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
-    switch (severity) {
-      case Error ->
-          acceptor.acceptError(
-              message, node, feature, ValidationMessageAcceptor.INSIGNIFICANT_INDEX, null);
-      case Warning ->
-          acceptor.acceptWarning(
-              message, node, feature, ValidationMessageAcceptor.INSIGNIFICANT_INDEX, null);
-      case Information, Hint ->
-          acceptor.acceptInfo(
-              message, node, feature, ValidationMessageAcceptor.INSIGNIFICANT_INDEX, null);
+    public ValidatorMessageReporter(ValidationMessageAcceptor acceptor, BaseLFValidator.ValidatorStateAccess stateAccess) {
+        this.acceptor = acceptor;
+        this.validatorState = stateAccess;
     }
-  }
+
+    @Override
+    protected void reportWithoutPosition(DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void report(Path path, Range range, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void reportOnNode(EObject node, EStructuralFeature feature, DiagnosticSeverity severity, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

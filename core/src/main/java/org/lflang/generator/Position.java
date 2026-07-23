@@ -11,212 +11,102 @@ import java.util.regex.Pattern;
  * @ingroup Utilities
  */
 public class Position implements Comparable<Position> {
-  public static final Pattern PATTERN = Pattern.compile("\\((?<line>[0-9]+), (?<column>[0-9]+)\\)");
 
-  public static final Position ORIGIN = Position.fromZeroBased(0, 0);
+    public static final Pattern PATTERN = Pattern.compile("\\((?<line>[0-9]+), (?<column>[0-9]+)\\)");
 
-  private static final Pattern LINE_SEPARATOR = Pattern.compile("(\n)|(\r)|(\r\n)");
+    public static final Position ORIGIN = Position.fromZeroBased(0, 0);
 
-  private final int line;
-  private final int column;
+    private static final Pattern LINE_SEPARATOR = Pattern.compile("(\n)|(\r)|(\r\n)");
 
-  /* ------------------------  CONSTRUCTORS  -------------------------- */
+    private final int line;
 
-  /**
-   * Return the Position that describes the given zero-based line and column numbers.
-   *
-   * @param line the zero-based line number
-   * @param column the zero-based column number
-   * @return a Position describing the position described by `line` and `column`.
-   */
-  public static Position fromZeroBased(int line, int column) {
-    return new Position(line, column);
-  }
+    private final int column;
 
-  /**
-   * Return the Position that describes the given one-based line and column numbers.
-   *
-   * @param line the one-based line number
-   * @param column the one-based column number
-   * @return a Position describing the position described by `line` and `column`.
-   */
-  public static Position fromOneBased(int line, int column) {
-    return new Position(line - 1, column - 1);
-  }
-
-  /**
-   * Return the Position that equals the displacement caused by `text`, assuming that
-   * `text` starts in column 0.
-   *
-   * @param text an arbitrary string
-   * @return the Position that equals the displacement caused by `text`
-   */
-  public static Position displacementOf(String text) {
-    String[] lines = text.lines().toArray(String[]::new);
-    if (lines.length == 0) return ORIGIN;
-    return Position.fromZeroBased(lines.length - 1, lines[lines.length - 1].length());
-  }
-
-  /**
-   * Return the Position that describes the same location in `content` as `offset`.
-   *
-   * @param offset a location, expressed as an offset from the beginning of `content`
-   * @param content the content of a document
-   * @return the Position that describes the same location in `content` as `offset`
-   */
-  public static Position fromOffset(int offset, String content) {
-    int lineNumber = 0;
-    Matcher matcher = LINE_SEPARATOR.matcher(content);
-    int start = 0;
-    while (matcher.find(start)) {
-      if (matcher.start() > offset) return Position.fromZeroBased(lineNumber, offset - start);
-      start = matcher.end();
-      lineNumber++;
+    /* ------------------------  CONSTRUCTORS  -------------------------- */
+    public static Position fromZeroBased(int line, int column) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Position.fromZeroBased(lineNumber, offset);
-  }
 
-  /**
-   * Create a new Position with the given line and column numbers.
-   *
-   * @param line the zero-based line number
-   * @param column the zero-based column number
-   */
-  private Position(int line, int column) {
-    // Assertions about whether line and column are
-    // non-negative are deliberately omitted. Positions
-    // can be relative.
-    this.line = line;
-    this.column = column;
-  }
-
-  /* -----------------------  PUBLIC METHODS  ------------------------- */
-
-  /**
-   * Return the one-based line number described by this `Position`.
-   *
-   * @return the one-based line number described by this `Position`
-   */
-  public int getOneBasedLine() {
-    return line + 1;
-  }
-
-  /**
-   * Return the one-based column number described by this `Position`.
-   *
-   * @return the one-based column number described by this `Position`
-   */
-  public int getOneBasedColumn() {
-    return column + 1;
-  }
-
-  /**
-   * Return the zero-based line number described by this `Position`.
-   *
-   * @return the zero-based line number described by this `Position`
-   */
-  public int getZeroBasedLine() {
-    return line;
-  }
-
-  /**
-   * Return the zero-based column number described by this `Position`.
-   *
-   * @return the zero-based column number described by this `Position`
-   */
-  public int getZeroBasedColumn() {
-    return column;
-  }
-
-  /**
-   * Return the Position that equals the displacement of ((text whose displacement equals `this`)
-   * concatenated with `text`). Note that this is not necessarily equal to
-   * (`this` + displacementOf(text)).
-   *
-   * @param text an arbitrary string
-   * @return the Position that equals the displacement caused by `text`
-   */
-  public Position plus(String text) {
-    text += "\n"; // Turn line separators into line terminators.
-    String[] lines = text.lines().toArray(String[]::new);
-    if (lines.length == 0) return this; // OK not to copy because Positions are immutable
-    int lastLineLength = lines[lines.length - 1].length();
-    return new Position(
-        line + lines.length - 1, lines.length > 1 ? lastLineLength : column + lastLineLength);
-  }
-
-  /**
-   * Return the sum of this and another `Position`. The result has meaning because Positions
-   * are relative.
-   *
-   * @param other another `Position`
-   * @return the sum of this and `other`
-   */
-  public Position plus(Position other) {
-    return new Position(line + other.line, column + other.column);
-  }
-
-  /**
-   * Return the difference of this and another `Position`. The result has meaning because
-   * Positions are relative.
-   *
-   * @param other another `Position`
-   * @return the difference of this and `other`
-   */
-  public Position minus(Position other) {
-    return new Position(line - other.line, column - other.column);
-  }
-
-  /**
-   * Compare two positions according to their order of appearance in a document (first according to
-   * line, then according to column).
-   */
-  @Override
-  public int compareTo(Position o) {
-    if (line != o.line) {
-      return line - o.line;
+    public static Position fromOneBased(int line, int column) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return column - o.column;
-  }
 
-  @Override
-  public boolean equals(Object obj) {
-    return obj instanceof Position && ((Position) obj).compareTo(this) == 0;
-  }
-
-  @Override
-  public String toString() {
-    return String.format("(%d, %d)", getZeroBasedLine(), getZeroBasedColumn());
-  }
-
-  /**
-   * Return the Position represented by `s`.
-   *
-   * @param s a String that represents a Position, formatted like the output of `Position::toString`.
-   * @return the Position represented by `s`
-   */
-  public static Position fromString(String s) {
-    Matcher matcher = PATTERN.matcher(s);
-    if (matcher.matches()) {
-      return Position.fromZeroBased(
-          Integer.parseInt(matcher.group("line")), Integer.parseInt(matcher.group("column")));
+    public static Position displacementOf(String text) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalArgumentException(String.format("Could not parse %s as a Position.", s));
-  }
 
-  @Override
-  public int hashCode() {
-    return line * 31 + column;
-  }
+    public static Position fromOffset(int offset, String content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Remove the names from the named capturing groups that appear in `regex`.
-   *
-   * @param regex an arbitrary regular expression
-   * @return a string representation of `regex` with the names removed from the named
-   *     capturing groups
-   */
-  public static String removeNamedCapturingGroups(Pattern regex) { // FIXME: Does this belong here?
-    return regex.toString().replaceAll("\\(\\?<\\w+>", "(");
-  }
+    /**
+     * Create a new Position with the given line and column numbers.
+     *
+     * @param line the zero-based line number
+     * @param column the zero-based column number
+     */
+    private Position(int line, int column) {
+        // Assertions about whether line and column are
+        // non-negative are deliberately omitted. Positions
+        // can be relative.
+        this.line = line;
+        this.column = column;
+    }
+
+    /* -----------------------  PUBLIC METHODS  ------------------------- */
+    public int getOneBasedLine() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getOneBasedColumn() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getZeroBasedLine() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getZeroBasedColumn() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Position plus(String text) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Position plus(Position other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Position minus(Position other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int compareTo(Position o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Position fromString(String s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String removeNamedCapturingGroups(Pattern regex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

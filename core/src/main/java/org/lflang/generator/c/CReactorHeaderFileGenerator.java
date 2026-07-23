@@ -27,253 +27,157 @@ import org.lflang.util.FileUtil;
  */
 public class CReactorHeaderFileGenerator {
 
-  /** Functional interface for generating auxiliary structs such as port structs. */
-  public interface GenerateAuxiliaryStructs {
-    void generate(CodeBuilder b, TypeParameterizedReactor r, boolean userFacing);
-  }
+    /**
+     * Functional interface for generating auxiliary structs such as port structs.
+     */
+    public interface GenerateAuxiliaryStructs {
 
-  /** Return the path to the user-visible header file that would be generated for `r`. */
-  public static Path outputPath(TypeParameterizedReactor tpr) {
-    return Path.of(
-            FileUtil.toPath(tpr.reactor().eResource().getURI())
-                .getFileName()
-                .toString()
-                .replaceFirst("[.][^.]+$", ""))
-        .resolve(tpr.getName() + ".h");
-  }
-
-  public static void doGenerate(
-      CTypes types,
-      TypeParameterizedReactor tpr,
-      CFileConfig fileConfig,
-      GenerateAuxiliaryStructs generator,
-      Function<Reactor, String> topLevelPreamble)
-      throws IOException {
-    String contents =
-        generateHeaderFile(types, tpr, generator, topLevelPreamble.apply(tpr.reactor()));
-    FileUtil.writeToFile(contents, fileConfig.getIncludePath().resolve(outputPath(tpr)));
-  }
-
-  private static String generateHeaderFile(
-      CTypes types,
-      TypeParameterizedReactor tpr,
-      GenerateAuxiliaryStructs generator,
-      String topLevelPreamble) {
-    CodeBuilder builder = new CodeBuilder();
-    appendIncludeGuards(builder, tpr);
-    builder.pr(topLevelPreamble);
-    appendPoundIncludes(builder);
-    tpr.doDefines(builder);
-    appendSelfStruct(builder, types, tpr);
-    generator.generate(builder, tpr, true);
-    for (Reaction reaction : tpr.reactor().getReactions()) {
-      appendSignature(builder, types, reaction, tpr);
+        void generate(CodeBuilder b, TypeParameterizedReactor r, boolean userFacing);
     }
-    closeIncludeGuards(builder);
-    return builder.getCode();
-  }
 
-  private static void appendIncludeGuards(CodeBuilder builder, TypeParameterizedReactor r) {
-    String macro = CUtil.getName(r) + "_H";
-    builder.pr("#ifndef " + macro);
-    builder.pr("#define " + macro);
-    builder.pr(
-        "#ifndef "
-            + CUtil.internalIncludeGuard(r)
-            + " // necessary for arduino-cli, which automatically includes headers that are not"
-            + " used");
-  }
+    public static Path outputPath(TypeParameterizedReactor tpr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static void closeIncludeGuards(CodeBuilder builder) {
-    builder.pr("#endif");
-    builder.pr("#endif");
-  }
+    public static void doGenerate(CTypes types, TypeParameterizedReactor tpr, CFileConfig fileConfig, GenerateAuxiliaryStructs generator, Function<Reactor, String> topLevelPreamble) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static void appendPoundIncludes(CodeBuilder builder) {
-    builder.pr(
-        """
-        #ifdef __cplusplus
-        extern "C" {
-        #endif
-        #include "../include/api/schedule.h"
-        #include "../include/core/reactor.h"
-        #ifdef __cplusplus
+    private static String generateHeaderFile(CTypes types, TypeParameterizedReactor tpr, GenerateAuxiliaryStructs generator, String topLevelPreamble) {
+        CodeBuilder builder = new CodeBuilder();
+        appendIncludeGuards(builder, tpr);
+        builder.pr(topLevelPreamble);
+        appendPoundIncludes(builder);
+        tpr.doDefines(builder);
+        appendSelfStruct(builder, types, tpr);
+        generator.generate(builder, tpr, true);
+        for (Reaction reaction : tpr.reactor().getReactions()) {
+            appendSignature(builder, types, reaction, tpr);
         }
-        #endif
-        """);
-  }
-
-  /**
-   * Return a String with the user facing type of TypeParameterized Reactor.
-   * `*` is replaced with `Ptr`.
-   */
-  private static String userFacingSelfType(TypeParameterizedReactor tpr) {
-    return tpr.getName().toLowerCase().replace("*", "Ptr") + "_self_t";
-  }
-
-  private static void appendSelfStruct(
-      CodeBuilder builder, CTypes types, TypeParameterizedReactor tpr) {
-    builder.pr("typedef struct " + userFacingSelfType(tpr) + "{");
-    builder.indent();
-    builder.pr("self_base_t base; // This field is only to be used by the runtime, not the user.");
-    for (Parameter p : tpr.reactor().getParameters()) {
-      builder.pr(types.getTargetType(p) + " " + p.getName() + ";");
-    }
-    for (StateVar s : tpr.reactor().getStateVars()) {
-      builder.pr(types.getTargetType(s) + " " + s.getName() + ";");
-    }
-    builder.pr("int end[0]; // placeholder; MSVC does not compile empty structs");
-    builder.unindent();
-    builder.pr("} " + userFacingSelfType(tpr) + ";");
-  }
-
-  private static void appendSignature(
-      CodeBuilder builder, CTypes types, Reaction r, TypeParameterizedReactor tpr) {
-    if (r.getName() != null)
-      builder.pr("void " + r.getName() + "(" + reactionParameters(r, tpr) + ");");
-  }
-
-  private static String reactionParameters(Reaction r, TypeParameterizedReactor tpr) {
-    return Stream.concat(
-            Stream.of(userFacingSelfType(tpr) + "* self"),
-            portVariableStream(r, tpr).map(tv -> tv.getType(true) + tv.getName()))
-        .collect(Collectors.joining(", "));
-  }
-
-  private static String getApiSelfStruct(TypeParameterizedReactor tpr) {
-    return "(" + userFacingSelfType(tpr) + "*) self";
-  }
-
-  /** Generate initialization code that is needed if `r` is not inlined. */
-  public static String nonInlineInitialization(Reaction r, TypeParameterizedReactor reactor) {
-    var mainDef = LfFactory.eINSTANCE.createInstantiation();
-    mainDef.setName(reactor.getName());
-    mainDef.setReactorClass(ASTUtils.findMainReactor(reactor.reactor().eResource()));
-    return portVariableStream(r, reactor)
-        .map(
-            it ->
-                it.container == null
-                    ? ""
-                    : it.getWidth() == null
-                        ? String.format(
-                            "%s %s = (%s) %s;",
-                            it.getType(false), it.getAlias(), it.getType(false), it.getRvalue())
-                        : String.format(
-                            """
-                            %s %s[%s];
-                            for (int i = 0; i < %s; i++) {
-                                %s[i] = (%s) self->_lf_%s[i].%s;
-                            }
-                            """,
-                            it.getType(true).replaceFirst("\\*", ""),
-                            it.getAlias(),
-                            CReactionGenerator.maxContainedReactorBankWidth(
-                                ASTUtils.allInstantiations(reactor.reactor()).stream()
-                                    .filter(
-                                        instantiation ->
-                                            new TypeParameterizedReactor(instantiation, reactor)
-                                                .equals(it.r))
-                                    .findAny()
-                                    .orElseThrow(),
-                                null,
-                                0,
-                                mainDef),
-                            "self->_lf_" + it.container.getName() + "_width",
-                            it.getAlias(),
-                            it.getType(true).replaceFirst("\\*", ""),
-                            it.container.getName(),
-                            it.getName()))
-        .collect(Collectors.joining("\n"));
-  }
-
-  /** Return a string representation of the arguments passed to the function for `r`. */
-  public static String reactionArguments(Reaction r, TypeParameterizedReactor reactor) {
-    return Stream.concat(
-            Stream.of(getApiSelfStruct(reactor)),
-            portVariableStream(r, reactor)
-                .map(it -> String.format("((%s) %s)", it.getType(true), it.getAlias())))
-        .collect(Collectors.joining(", "));
-  }
-
-  /** Return a stream of all ports referenced by the signature of `r`. */
-  private static Stream<PortVariable> portVariableStream(
-      Reaction r, TypeParameterizedReactor reactorOfReaction) {
-    return varRefStream(r)
-        .filter(it -> it.getVariable() instanceof Port)
-        .map(
-            it ->
-                new PortVariable(
-                    (TypedVariable) it.getVariable(),
-                    it.getContainer() != null
-                        ? new TypeParameterizedReactor(it.getContainer(), reactorOfReaction)
-                        : reactorOfReaction,
-                    it.getContainer()));
-  }
-
-  /**
-   * A variable that refers to a port.
-   *
-   * @param tv The variable of the variable reference.
-   * @param r The reactor in which the port is being used.
-   * @param container The `Instantiation` referenced in the obtaining of `tv`, if
-   *     applicable; `null` otherwise.
-   */
-  private record PortVariable(
-      TypedVariable tv, TypeParameterizedReactor r, Instantiation container) {
-    String getType(boolean userFacing) {
-      var typeName =
-          container == null
-              ? CGenerator.variableStructType(tv, r, userFacing)
-              : CPortGenerator.localPortName(
-                  new TypeParameterizedReactor(container, r),
-                  container.getReactorClass(),
-                  getName());
-      var isMultiport =
-          ASTUtils.isMultiport(
-              ASTUtils.allPorts(r.reactor()).stream()
-                  .filter(it -> it.getName().equals(tv.getName()))
-                  .findAny()
-                  .orElseThrow());
-      return typeName + "*" + (getWidth() != null ? "*" : "") + (isMultiport ? "*" : "");
+        closeIncludeGuards(builder);
+        return builder.getCode();
     }
 
-    /** The name of the variable as it appears in the LF source. */
-    String getName() {
-      return tv.getName();
+    private static void appendIncludeGuards(CodeBuilder builder, TypeParameterizedReactor r) {
+        String macro = CUtil.getName(r) + "_H";
+        builder.pr("#ifndef " + macro);
+        builder.pr("#define " + macro);
+        builder.pr("#ifndef " + CUtil.internalIncludeGuard(r) + " // necessary for arduino-cli, which automatically includes headers that are not" + " used");
     }
 
-    /** The alias of the variable that should be used in code generation. */
-    String getAlias() {
-      return getName(); // TODO: avoid naming conflicts
+    private static void closeIncludeGuards(CodeBuilder builder) {
+        builder.pr("#endif");
+        builder.pr("#endif");
     }
 
-    /** The width of the container, if applicable. */
-    String getWidth() {
-      return container == null || container.getWidthSpec() == null
-          ? null
-          : "self->_lf_" + r.getName() + "_width";
+    private static void appendPoundIncludes(CodeBuilder builder) {
+        builder.pr("""
+            #ifdef __cplusplus
+            extern "C" {
+            #endif
+            #include "../include/api/schedule.h"
+            #include "../include/core/reactor.h"
+            #ifdef __cplusplus
+            }
+            #endif
+            """);
     }
 
-    /** The representation of this port as used by the LF programmer. */
-    String getRvalue() {
-      return container == null ? getName() : container.getName() + "." + getName();
+    /**
+     * Return a String with the user facing type of TypeParameterized Reactor.
+     * `*` is replaced with `Ptr`.
+     */
+    private static String userFacingSelfType(TypeParameterizedReactor tpr) {
+        return tpr.getName().toLowerCase().replace("*", "Ptr") + "_self_t";
     }
-  }
 
-  private static Stream<VarRef> inputVarRefStream(Reaction reaction) {
-    return varRefStream(
-        Stream.concat(reaction.getTriggers().stream(), reaction.getSources().stream()));
-  }
+    private static void appendSelfStruct(CodeBuilder builder, CTypes types, TypeParameterizedReactor tpr) {
+        builder.pr("typedef struct " + userFacingSelfType(tpr) + "{");
+        builder.indent();
+        builder.pr("self_base_t base; // This field is only to be used by the runtime, not the user.");
+        for (Parameter p : tpr.reactor().getParameters()) {
+            builder.pr(types.getTargetType(p) + " " + p.getName() + ";");
+        }
+        for (StateVar s : tpr.reactor().getStateVars()) {
+            builder.pr(types.getTargetType(s) + " " + s.getName() + ";");
+        }
+        builder.pr("int end[0]; // placeholder; MSVC does not compile empty structs");
+        builder.unindent();
+        builder.pr("} " + userFacingSelfType(tpr) + ";");
+    }
 
-  private static Stream<VarRef> varRefStream(Stream<TriggerRef> toFilter) {
-    return toFilter.map(it -> it instanceof VarRef v ? v : null).filter(Objects::nonNull);
-  }
+    private static void appendSignature(CodeBuilder builder, CTypes types, Reaction r, TypeParameterizedReactor tpr) {
+        if (r.getName() != null)
+            builder.pr("void " + r.getName() + "(" + reactionParameters(r, tpr) + ");");
+    }
 
-  private static Stream<VarRef> outputVarRefStream(Reaction reaction) {
-    return reaction.getEffects().stream();
-  }
+    private static String reactionParameters(Reaction r, TypeParameterizedReactor tpr) {
+        return Stream.concat(Stream.of(userFacingSelfType(tpr) + "* self"), portVariableStream(r, tpr).map(tv -> tv.getType(true) + tv.getName())).collect(Collectors.joining(", "));
+    }
 
-  private static Stream<VarRef> varRefStream(Reaction reaction) {
-    return Stream.concat(inputVarRefStream(reaction), outputVarRefStream(reaction));
-  }
+    private static String getApiSelfStruct(TypeParameterizedReactor tpr) {
+        return "(" + userFacingSelfType(tpr) + "*) self";
+    }
+
+    public static String nonInlineInitialization(Reaction r, TypeParameterizedReactor reactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String reactionArguments(Reaction r, TypeParameterizedReactor reactor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Return a stream of all ports referenced by the signature of `r`.
+     */
+    private static Stream<PortVariable> portVariableStream(Reaction r, TypeParameterizedReactor reactorOfReaction) {
+        return varRefStream(r).filter(it -> it.getVariable() instanceof Port).map(it -> new PortVariable((TypedVariable) it.getVariable(), it.getContainer() != null ? new TypeParameterizedReactor(it.getContainer(), reactorOfReaction) : reactorOfReaction, it.getContainer()));
+    }
+
+    /**
+     * A variable that refers to a port.
+     *
+     * @param tv The variable of the variable reference.
+     * @param r The reactor in which the port is being used.
+     * @param container The `Instantiation` referenced in the obtaining of `tv`, if
+     *     applicable; `null` otherwise.
+     */
+    private record PortVariable(TypedVariable tv, TypeParameterizedReactor r, Instantiation container) {
+
+        String getType(boolean userFacing) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        String getName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        String getAlias() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        String getWidth() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        String getRvalue() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    private static Stream<VarRef> inputVarRefStream(Reaction reaction) {
+        return varRefStream(Stream.concat(reaction.getTriggers().stream(), reaction.getSources().stream()));
+    }
+
+    private static Stream<VarRef> varRefStream(Stream<TriggerRef> toFilter) {
+        return toFilter.map(it -> it instanceof VarRef v ? v : null).filter(Objects::nonNull);
+    }
+
+    private static Stream<VarRef> outputVarRefStream(Reaction reaction) {
+        return reaction.getEffects().stream();
+    }
+
+    private static Stream<VarRef> varRefStream(Reaction reaction) {
+        return Stream.concat(inputVarRefStream(reaction), outputVarRefStream(reaction));
+    }
 }

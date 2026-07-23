@@ -14,19 +14,7 @@ import org.lflang.target.property.TargetProperty;
  */
 public record Argument<T>(TargetProperty<T, ?> property, T value) {
 
-  /**
-   * Update the target configuration if the value of this argument is not `null`.
-   *
-   * @param config The target configuration to update.
-   * @param reporter An error reporter to report the use of unsupported target properties.
-   */
-  public void update(TargetConfig config, MessageReporter reporter) {
-    if (value != null) {
-      if (!config.forName(property.name()).isPresent()) {
-        config.reportUnsupportedTargetProperty(property().name(), reporter.nowhere());
-      } else {
-        property.update(config, value);
-      }
+    public void update(TargetConfig config, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

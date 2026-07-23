@@ -11,15 +11,10 @@ import org.lflang.lf.Model;
  */
 public class FedReactorEmitter {
 
-  public FedReactorEmitter() {}
+    public FedReactorEmitter() {
+    }
 
-  /** Return textual representations of all reactor classes belonging to `federate`. */
-  String generateReactorDefinitions(FederateInstance federate) {
-    return ((Model) federate.instantiation.eContainer().eContainer())
-        .getReactors().stream()
-            .distinct()
-            .filter(federate::references)
-            .map(FormattingUtil.renderer(federate.targetConfig.target))
-            .collect(Collectors.joining("\n"));
-  }
+    String generateReactorDefinitions(FederateInstance federate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

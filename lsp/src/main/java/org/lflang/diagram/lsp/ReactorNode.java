@@ -9,47 +9,37 @@ package org.lflang.diagram.lsp;
  */
 public class ReactorNode {
 
-  private String label; // The name or label of the reactor.
-  private String uri; // The URI indicating the location of the LF file that contains the reactor.
-  private NodePosition position; // The position of the reactor within the LF file.
+    // The name or label of the reactor.
+    private String label;
 
-  /**
-   * Constructs a new ReactorNode with the specified label, URI, and position.
-   *
-   * @param label The label or name of the reactor.
-   * @param uri The URI that specifies the location of the LF file containing the reactor.
-   * @param position The position of the reactor within the LF file.
-   */
-  public ReactorNode(String label, String uri, NodePosition position) {
-    this.label = label;
-    this.uri = uri;
-    this.position = position;
-  }
+    // The URI indicating the location of the LF file that contains the reactor.
+    private String uri;
 
-  /**
-   * Returns the label of the reactor.
-   *
-   * @return The label of the reactor.
-   */
-  public String getLabel() {
-    return label;
-  }
+    // The position of the reactor within the LF file.
+    private NodePosition position;
 
-  /**
-   * Returns the URI of the LF file that contains the reactor.
-   *
-   * @return The URI of the LF file.
-   */
-  public String getUri() {
-    return uri;
-  }
+    /**
+     * Constructs a new ReactorNode with the specified label, URI, and position.
+     *
+     * @param label The label or name of the reactor.
+     * @param uri The URI that specifies the location of the LF file containing the reactor.
+     * @param position The position of the reactor within the LF file.
+     */
+    public ReactorNode(String label, String uri, NodePosition position) {
+        this.label = label;
+        this.uri = uri;
+        this.position = position;
+    }
 
-  /**
-   * Returns the position information of the reactor within the LF file.
-   *
-   * @return The position information of the reactor.
-   */
-  public NodePosition getPosition() {
-    return position;
-  }
+    public String getLabel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public NodePosition getPosition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

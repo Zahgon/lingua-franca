@@ -19,56 +19,23 @@ import org.lflang.lf.VarRef;
  */
 public class FedValidator {
 
-  public static void validateFederatedReactor(Reactor reactor, MessageReporter messageReporter) {
-    if (!reactor.isFederated()) return;
-
-    if (reactor.getInstantiations().size() == 0) {
-      messageReporter.at(reactor).error("The top-level reactor does not contain any federates");
+    public static void validateFederatedReactor(Reactor reactor, MessageReporter messageReporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Construct the set of excluded reactions for this federate.
-    // If a reaction is a network reaction that belongs to this federate, we
-    // don't need to perform this analysis.
-    Iterable<Reaction> reactions = ASTUtils.allReactions(reactor);
-    for (Reaction react : reactions) {
-      // Create a collection of all the VarRefs (i.e., triggers, sources, and effects) in the react
-      // signature that are ports that reference federates.
-      // We then later check that all these VarRefs reference this federate. If not, we will add
-      // this
-      // react to the list of reactions that have to be excluded (note that mixing VarRefs from
-      // different federates is not allowed).
-      List<VarRef> allVarRefsReferencingFederates = new ArrayList<>();
-      // Add all the triggers that are outputs
-      Stream<VarRef> triggersAsVarRef =
-          react.getTriggers().stream().filter(it -> it instanceof VarRef).map(it -> (VarRef) it);
-      allVarRefsReferencingFederates.addAll(
-          triggersAsVarRef.filter(it -> it.getVariable() instanceof Output).toList());
-      // Add all the sources that are outputs
-      allVarRefsReferencingFederates.addAll(
-          react.getSources().stream().filter(it -> it.getVariable() instanceof Output).toList());
-      // Add all the effects that are inputs
-      allVarRefsReferencingFederates.addAll(
-          react.getEffects().stream().filter(it -> it.getVariable() instanceof Input).toList());
-      containsAllVarRefs(allVarRefsReferencingFederates, messageReporter);
+    /**
+     * Check if this federate contains all the `varRefs`. If not, report an error using `errorReporter`.
+     */
+    private static void containsAllVarRefs(List<VarRef> varRefs, MessageReporter messageReporter) {
+        var referencesFederate = false;
+        Instantiation instantiation = null;
+        for (VarRef varRef : varRefs) {
+            if (instantiation == null) {
+                instantiation = varRef.getContainer();
+                referencesFederate = true;
+            } else if (!varRef.getContainer().equals(instantiation)) {
+                messageReporter.at(varRef).error("Mixed triggers and effects from" + " different federates. This is not permitted");
+            }
+        }
     }
-  }
-
-  /**
-   * Check if this federate contains all the `varRefs`. If not, report an error using `errorReporter`.
-   */
-  private static void containsAllVarRefs(List<VarRef> varRefs, MessageReporter messageReporter) {
-    var referencesFederate = false;
-    Instantiation instantiation = null;
-    for (VarRef varRef : varRefs) {
-      if (instantiation == null) {
-        instantiation = varRef.getContainer();
-        referencesFederate = true;
-      } else if (!varRef.getContainer().equals(instantiation)) {
-        messageReporter
-            .at(varRef)
-            .error(
-                "Mixed triggers and effects from" + " different federates. This is not permitted");
-      }
-    }
-  }
 }

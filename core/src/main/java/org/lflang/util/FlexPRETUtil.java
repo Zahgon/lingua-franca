@@ -12,37 +12,20 @@ import org.lflang.target.TargetConfig;
  * @ingroup Utilities
  */
 public class FlexPRETUtil {
-  private LFGeneratorContext context;
-  private GeneratorCommandFactory commandFactory;
-  private MessageReporter messageReporter;
 
-  public FlexPRETUtil(
-      LFGeneratorContext context,
-      GeneratorCommandFactory commandFactory,
-      MessageReporter messageReporter) {
-    this.context = context;
-    this.commandFactory = commandFactory;
-    this.messageReporter = messageReporter;
-  }
+    private LFGeneratorContext context;
 
-  public void flashTarget(FileConfig fileConfig, TargetConfig config) {
-    var binPath = fileConfig.binPath;
-    var exeName = fileConfig.name;
+    private GeneratorCommandFactory commandFactory;
 
-    /** FlexPRET's SDK generates a runnable bash script. We just need to run it. */
-    var cmd = binPath + "/" + exeName;
-    var args = Collections.<String>emptyList();
+    private MessageReporter messageReporter;
 
-    LFCommand flash = commandFactory.createCommand(cmd, args);
-
-    if (flash != null) {
-      int ret = flash.run(context.getCancelIndicator());
-      if (ret != 0) {
-        messageReporter
-            .nowhere()
-            .error(
-                "Command " + cmd + " failed with exit code: " + ret + ". Is the target connected?");
-      }
+    public FlexPRETUtil(LFGeneratorContext context, GeneratorCommandFactory commandFactory, MessageReporter messageReporter) {
+        this.context = context;
+        this.commandFactory = commandFactory;
+        this.messageReporter = messageReporter;
     }
-  }
+
+    public void flashTarget(FileConfig fileConfig, TargetConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

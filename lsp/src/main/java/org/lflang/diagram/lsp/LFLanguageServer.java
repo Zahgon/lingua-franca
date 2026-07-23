@@ -14,24 +14,14 @@ import org.eclipse.xtext.util.CancelIndicator;
  * @ingroup LSP
  */
 public class LFLanguageServer extends KGraphLanguageServerExtension {
-  @Override
-  public void cancelProgress(WorkDoneProgressCancelParams params) {
-    Progress.cancel(params.getToken().getRight().intValue());
-  }
 
-  @Override
-  protected Hover hover(HoverParams params, CancelIndicator cancelIndicator) {
-    // This override is just a hacky little patch that is being applied downstream of the original
-    // mistake and
-    //  upstream of the ungraceful handling (IndexOutOfBoundsException) of said mistake. This patch
-    // is applied here
-    //  simply because it is easy. This would be done differently were it not for the fact that we
-    // plan to rebuild
-    //  this infrastructure from scratch anyway.
-    try {
-      return super.hover(params, cancelIndicator);
-    } catch (IndexOutOfBoundsException e) {
-      return IHoverService.EMPTY_HOVER; // Fail silently
+    @Override
+    public void cancelProgress(WorkDoneProgressCancelParams params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    protected Hover hover(HoverParams params, CancelIndicator cancelIndicator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

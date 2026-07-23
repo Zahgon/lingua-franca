@@ -10,126 +10,74 @@ import java.util.regex.Pattern;
  * @ingroup Utilities
  */
 public class Range implements Comparable<Range> {
-  public static final Pattern PATTERN =
-      Pattern.compile(
-          String.format(
-              "Range: \\[(?<start>%s), (?<end>%s)\\)",
-              Position.removeNamedCapturingGroups(Position.PATTERN),
-              Position.removeNamedCapturingGroups(Position.PATTERN)));
 
-  /** The start of the Range (INCLUSIVE). */
-  private final Position start;
+    public static final Pattern PATTERN = Pattern.compile(String.format("Range: \\[(?<start>%s), (?<end>%s)\\)", Position.removeNamedCapturingGroups(Position.PATTERN), Position.removeNamedCapturingGroups(Position.PATTERN)));
 
-  /** The end of the Range (EXCLUSIVE). */
-  private final Position end;
+    /**
+     * The start of the Range (INCLUSIVE).
+     */
+    private final Position start;
 
-  /* ------------------------- PUBLIC METHODS -------------------------- */
+    /**
+     * The end of the Range (EXCLUSIVE).
+     */
+    private final Position end;
 
-  /**
-   * Initializes a Range that starts at `startInclusive` and ends at, but does not include,
-   * `endExclusive`.
-   *
-   * @param startInclusive the start of the range (inclusive)
-   * @param endExclusive the end of the range (exclusive)
-   */
-  public Range(Position startInclusive, Position endExclusive) {
-    assert startInclusive.compareTo(endExclusive) <= 0
-        : "endExclusive cannot precede startInclusive";
-    start = startInclusive;
-    end = endExclusive;
-  }
-
-  /**
-   * Returns the first Position that is included in this Range.
-   *
-   * @return the first Position that is included in this Range
-   */
-  public Position getStartInclusive() {
-    return start;
-  }
-
-  /**
-   * Returns the Position that immediately follows the last Position in this Range.
-   *
-   * @return the Position that immediately follows the last Position in this Range
-   */
-  public Position getEndExclusive() {
-    return end;
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (!(o instanceof Range r)) return false;
-    return start.equals(r.start);
-  }
-
-  @Override
-  public int hashCode() {
-    return start.hashCode();
-  }
-
-  /**
-   * Compares this to `o`.
-   *
-   * @param o another Range
-   * @return an integer indicating how this compares to `o`
-   */
-  @Override
-  public int compareTo(Range o) {
-    return this.start.compareTo(o.start);
-  }
-
-  /**
-   * Returns whether this contains `p`.
-   *
-   * @param p an arbitrary Position
-   * @return whether this contains `p`
-   */
-  public boolean contains(Position p) {
-    return start.compareTo(p) <= 0 && p.compareTo(end) < 0;
-  }
-
-  @Override
-  public String toString() {
-    return String.format("Range: [%s, %s)", start, end);
-  }
-
-  /**
-   * Converts `s` to a Range.
-   *
-   * @param s a String that represents a Range, formatted like the output of `Range::toString`
-   * @return the Range r such that `r.toString()` equals `s`
-   */
-  public static Range fromString(String s) {
-    return fromString(s, Position.fromZeroBased(0, 0));
-  }
-
-  /**
-   * Converts `s` to a Range, with the assumption that the positions expressed in `s`
-   * are given relative to `relativeTo`.
-   *
-   * @param s a String that represents a Range, formatted like the output of `Range::toString`
-   * @param relativeTo the position relative to which the positions in `s` are represented
-   * @return the Range represented by `s`, expressed relative to the Position relative to
-   *     which the Position `relativeTo` is expressed
-   */
-  public static Range fromString(String s, Position relativeTo) {
-    Matcher matcher = PATTERN.matcher(s);
-    if (matcher.matches()) {
-      Position start = Position.fromString(matcher.group("start"));
-      Position end = Position.fromString(matcher.group("end"));
-      return new Range(start.plus(relativeTo), end.plus(relativeTo));
+    /* ------------------------- PUBLIC METHODS -------------------------- */
+    /**
+     * Initializes a Range that starts at `startInclusive` and ends at, but does not include,
+     * `endExclusive`.
+     *
+     * @param startInclusive the start of the range (inclusive)
+     * @param endExclusive the end of the range (exclusive)
+     */
+    public Range(Position startInclusive, Position endExclusive) {
+        assert startInclusive.compareTo(endExclusive) <= 0 : "endExclusive cannot precede startInclusive";
+        start = startInclusive;
+        end = endExclusive;
     }
-    throw new IllegalArgumentException(String.format("Could not parse %s as a Range.", s));
-  }
 
-  /**
-   * Returns the degenerate range that simply describes the exact location specified by `p`.
-   *
-   * @param p an arbitrary Position
-   * @return a Range that starts and ends immediately before `p`
-   */
-  public static Range degenerateRange(Position p) {
-    return new Range(p, p);
-  }
+    public Position getStartInclusive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Position getEndExclusive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int compareTo(Range o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean contains(Position p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Range fromString(String s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Range fromString(String s, Position relativeTo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Range degenerateRange(Position p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

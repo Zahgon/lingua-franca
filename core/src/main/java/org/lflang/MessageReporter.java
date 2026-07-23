@@ -28,102 +28,78 @@ import org.lflang.generator.Range;
  */
 public interface MessageReporter {
 
-  /** Position the message on the given range in a given file (both must be non-null). */
-  Stage2 at(Path file, Range range);
-
-  /** Position the message on the given node (must be non-null). */
-  Stage2 at(EObject node);
-
-  /** Position the message on the given node and structural feature (both must be non-null). */
-  Stage2 at(EObject node, EStructuralFeature feature);
-
-  /**
-   * Position the message in the file (non-null), at an unknown line. Implementations usually will
-   * report on the first line of the file.
-   */
-  default Stage2 at(Path file) {
-    return at(file, 1);
-  }
-
-  /** Position the message in the file (non-null), on the given line. */
-  default Stage2 at(Path file, int line) {
-    return at(file, Position.fromOneBased(line, 1));
-  }
-
-  /** Position the message in the file, using a position object. */
-  default Stage2 at(Path file, Position pos) {
-    return at(file, Range.degenerateRange(pos));
-  }
-
-  /**
-   * Specify that the message has no relevant position, ie it does not belong to a particular file.
-   */
-  Stage2 nowhere();
-
-  /**
-   * Position the message in the given file. The line may be null. This is a convenience wrapper
-   * that calls either {@link #at(Path, int)} or {@link #at(Path)}.
-   */
-  default Stage2 atNullableLine(Path file, Integer line) {
-    if (line != null) {
-      return at(file, line);
-    }
-    return at(file);
-  }
-
-  /**
-   * Interface to report a message with a specific severity. This is returned by one of the
-   * positioning functions like {@link #at(Path)}. This instance holds an implicit position.
-   */
-  interface Stage2 {
+    /**
+     * Position the message on the given range in a given file (both must be non-null).
+     */
+    Stage2 at(Path file, Range range);
 
     /**
-     * Report an error.
-     *
-     * @param message The error message.
+     * Position the message on the given node (must be non-null).
      */
-    default void error(String message) {
-      report(DiagnosticSeverity.Error, message);
+    Stage2 at(EObject node);
+
+    /**
+     * Position the message on the given node and structural feature (both must be non-null).
+     */
+    Stage2 at(EObject node, EStructuralFeature feature);
+
+    default Stage2 at(Path file) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default Stage2 at(Path file, int line) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default Stage2 at(Path file, Position pos) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Report a warning.
-     *
-     * @param message The warning message.
+     * Specify that the message has no relevant position, ie it does not belong to a particular file.
      */
-    default void warning(String message) {
-      report(DiagnosticSeverity.Warning, message);
+    Stage2 nowhere();
+
+    default Stage2 atNullableLine(Path file, Integer line) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Report an informational message.
-     *
-     * @param message The message to report
+     * Interface to report a message with a specific severity. This is returned by one of the
+     * positioning functions like {@link #at(Path)}. This instance holds an implicit position.
      */
-    default void info(String message) {
-      report(DiagnosticSeverity.Information, message);
+    interface Stage2 {
+
+        default void error(String message) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        default void warning(String message) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        default void info(String message) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Report a message with the given severity. This is the only member that needs to be
+         * implemented.
+         *
+         * @param severity The severity
+         * @param message The message to report
+         */
+        void report(DiagnosticSeverity severity, String message);
     }
 
     /**
-     * Report a message with the given severity. This is the only member that needs to be
-     * implemented.
+     * Check if errors where reported.
      *
-     * @param severity The severity
-     * @param message The message to report
+     * @return true if errors where reported
      */
-    void report(DiagnosticSeverity severity, String message);
-  }
+    boolean getErrorsOccurred();
 
-  /**
-   * Check if errors where reported.
-   *
-   * @return true if errors where reported
-   */
-  boolean getErrorsOccurred();
-
-  /**
-   * Clear error history, if exists. This is usually only the case for error markers in Epoch
-   * (Eclipse).
-   */
-  default void clearHistory() {}
+    default void clearHistory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

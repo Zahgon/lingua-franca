@@ -4,27 +4,27 @@ import org.lflang.MessageReporter;
 import org.lflang.lf.LfPackage.Literals;
 import org.lflang.target.TargetConfig;
 
-/** Directive to indicate whether the runtime should use multi-threading. */
+/**
+ * Directive to indicate whether the runtime should use multi-threading.
+ */
 public class SingleThreadedProperty extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final SingleThreadedProperty INSTANCE = new SingleThreadedProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final SingleThreadedProperty INSTANCE = new SingleThreadedProperty();
 
-  private SingleThreadedProperty() {
-    super();
-  }
-
-  @Override
-  public String name() {
-    return "single-threaded";
-  }
-
-  @Override
-  public void validate(TargetConfig config, MessageReporter reporter) {
-    if (config.isFederated() && config.get(this).equals(true)) {
-      reporter
-          .at(config.lookup(this), Literals.KEY_VALUE_PAIR__VALUE)
-          .error("Cannot enable single-threaded mode for federated program.");
+    private SingleThreadedProperty() {
+        super();
     }
-  }
+
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void validate(TargetConfig config, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

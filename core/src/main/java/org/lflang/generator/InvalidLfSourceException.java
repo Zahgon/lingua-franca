@@ -11,24 +11,25 @@ import org.eclipse.emf.ecore.EObject;
  */
 public class InvalidLfSourceException extends RuntimeException {
 
-  private final EObject node;
-  private final String problem;
+    private final EObject node;
 
-  public InvalidLfSourceException(EObject node, String problem) {
-    super(problem);
-    this.node = node;
-    this.problem = problem;
-  }
+    private final String problem;
 
-  public InvalidLfSourceException(String problem, EObject node) {
-    this(node, problem);
-  }
+    public InvalidLfSourceException(EObject node, String problem) {
+        super(problem);
+        this.node = node;
+        this.problem = problem;
+    }
 
-  public EObject getNode() {
-    return node;
-  }
+    public InvalidLfSourceException(String problem, EObject node) {
+        this(node, problem);
+    }
 
-  public String getProblem() {
-    return problem;
-  }
+    public EObject getNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getProblem() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

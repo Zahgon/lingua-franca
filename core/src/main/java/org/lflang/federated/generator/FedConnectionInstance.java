@@ -17,85 +17,75 @@ import org.lflang.lf.Connection;
  */
 public class FedConnectionInstance {
 
-  SendRange srcRange;
+    SendRange srcRange;
 
-  RuntimeRange<PortInstance> dstRange;
+    RuntimeRange<PortInstance> dstRange;
 
-  int srcChannel;
+    int srcChannel;
 
-  int srcBank;
+    int srcBank;
 
-  int dstChannel;
+    int dstChannel;
 
-  int dstBank;
+    int dstBank;
 
-  FederateInstance srcFederate;
+    FederateInstance srcFederate;
 
-  FederateInstance dstFederate;
+    FederateInstance dstFederate;
 
-  SupportedSerializers serializer;
+    SupportedSerializers serializer;
 
-  public FedConnectionInstance(
-      SendRange srcRange,
-      RuntimeRange<PortInstance> dstRange,
-      int srcChannel,
-      int srcBank,
-      int dstChannel,
-      int dstBank,
-      FederateInstance srcFederate,
-      FederateInstance dstFederate,
-      SupportedSerializers serializer) {
-    this.srcRange = srcRange;
-    this.srcChannel = srcChannel;
-    this.srcBank = srcBank;
-    this.dstChannel = dstChannel;
-    this.dstBank = dstBank;
-    this.srcFederate = srcFederate;
-    this.dstFederate = dstFederate;
-    this.dstRange = dstRange;
-    this.serializer = serializer;
+    public FedConnectionInstance(SendRange srcRange, RuntimeRange<PortInstance> dstRange, int srcChannel, int srcBank, int dstChannel, int dstBank, FederateInstance srcFederate, FederateInstance dstFederate, SupportedSerializers serializer) {
+        this.srcRange = srcRange;
+        this.srcChannel = srcChannel;
+        this.srcBank = srcBank;
+        this.dstChannel = dstChannel;
+        this.dstBank = dstBank;
+        this.srcFederate = srcFederate;
+        this.dstFederate = dstFederate;
+        this.dstRange = dstRange;
+        this.serializer = serializer;
+        this.srcFederate.connections.add(this);
+        this.dstFederate.connections.add(this);
+    }
 
-    this.srcFederate.connections.add(this);
-    this.dstFederate.connections.add(this);
-  }
+    public int getSrcChannel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public int getSrcChannel() {
-    return srcChannel;
-  }
+    public int getSrcBank() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public int getSrcBank() {
-    return srcBank;
-  }
+    public int getDstChannel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public int getDstChannel() {
-    return dstChannel;
-  }
+    public int getDstBank() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public int getDstBank() {
-    return dstBank;
-  }
+    public FederateInstance getSrcFederate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public FederateInstance getSrcFederate() {
-    return srcFederate;
-  }
+    public FederateInstance getDstFederate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public FederateInstance getDstFederate() {
-    return dstFederate;
-  }
+    public SupportedSerializers getSerializer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public SupportedSerializers getSerializer() {
-    return serializer;
-  }
+    public Connection getDefinition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Connection getDefinition() {
-    return srcRange.connection;
-  }
+    public PortInstance getSourcePortInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public PortInstance getSourcePortInstance() {
-    return srcRange.instance;
-  }
-
-  public PortInstance getDestinationPortInstance() {
-    return dstRange.instance;
-  }
+    public PortInstance getDestinationPortInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

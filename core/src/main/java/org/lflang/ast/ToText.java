@@ -27,121 +27,76 @@ import org.lflang.util.StringUtil;
  */
 public class ToText extends LfSwitch<String> {
 
-  /// public instance initialized when loading the class
-  public static final ToText instance = new ToText();
+    /// public instance initialized when loading the class
+    public static final ToText instance = new ToText();
 
-  // private constructor
-  private ToText() {
-    super();
-  }
-
-  @Override
-  public String caseCStyleArraySpec(CStyleArraySpec spec) {
-    return new ToLf().doSwitch(spec).toString();
-  }
-
-  @Override
-  public String caseCodeExpr(CodeExpr object) {
-    return caseCode(object.getCode());
-  }
-
-  @Override
-  public String caseCode(Code code) {
-    ICompositeNode node = NodeModelUtils.getNode(code);
-    if (node != null) {
-      StringBuilder builder = new StringBuilder(Math.max(node.getTotalLength(), 1));
-      boolean started = false;
-      for (ILeafNode leaf : node.getLeafNodes()) {
-        var leafText = leaf.getText();
-        if (!leafText.equals("{=") && !leafText.equals("=}")) {
-          var nothing = leafText.isBlank() || ASTUtils.isSingleLineComment(leaf);
-          if (!nothing || started || leafText.startsWith("\n") || leafText.startsWith("\r")) {
-            builder.append(leafText);
-          } else if (nothing && !started) {
-            // Check for spaces after the opening {=.
-            // See https://github.com/lf-lang/lingua-franca/issues/2496
-            var trim = leafText.indexOf('\n');
-            // Preserve any indentation after the \n.
-            if (trim > 0) {
-              builder.append(leafText.substring(trim));
-            }
-          }
-          if ((leafText.contains("\n") || (!nothing))) {
-            started = true;
-          }
-        }
-      }
-      String str = builder.toString();
-      if (str.contains("\n")) {
-        // multi line code
-        return StringUtil.trimCodeBlock(str, 0);
-      } else {
-        // single line code
-        return str.trim();
-      }
-    } else if (code.getBody() != null) {
-      // Code must have been added as a simple string.
-      return code.getBody();
+    // private constructor
+    private ToText() {
+        super();
     }
-    return "";
-  }
 
-  @Override
-  public String caseBracedListExpression(BracedListExpression object) {
-    return new ToLf().caseBracedListExpression(object).toString();
-  }
-
-  @Override
-  public String caseBracketListExpression(BracketListExpression object) {
-    return new ToLf().caseBracketListExpression(object).toString();
-  }
-
-  @Override
-  public String caseHost(Host host) {
-    return new ToLf().caseHost(host).toString();
-  }
-
-  @Override
-  public String caseLiteral(Literal l) {
-    return new ToLf().caseLiteral(l).toString();
-  }
-
-  @Override
-  public String caseParameterReference(ParameterReference p) {
-    return new ToLf().caseParameterReference(p).toString();
-  }
-
-  @Override
-  public String caseTime(Time t) {
-    return new ToLf().caseTime(t).toString();
-  }
-
-  @Override
-  public String caseType(Type type) {
-    if (type.getCode() != null) {
-      return caseCode(type.getCode());
+    @Override
+    public String caseCStyleArraySpec(CStyleArraySpec spec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return new ToLf().caseType(type).toString();
-  }
 
-  @Override
-  public String caseTypeParm(TypeParm t) {
-    if (t.getCode() != null) return doSwitch(t.getCode());
-    return new ToLf().caseTypeParm(t).toString();
-  }
-
-  @Override
-  public String caseVarRef(VarRef v) {
-    if (v.getContainer() != null) {
-      return String.format("%s.%s", v.getContainer().getName(), v.getVariable().getName());
-    } else {
-      return v.getVariable().getName();
+    @Override
+    public String caseCodeExpr(CodeExpr object) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public String defaultCase(EObject object) {
-    throw new UnsupportedOperationException(
-        "ToText has no case for " + object.getClass().getName());
-  }
+    @Override
+    public String caseCode(Code code) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseBracedListExpression(BracedListExpression object) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseBracketListExpression(BracketListExpression object) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseHost(Host host) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseLiteral(Literal l) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseParameterReference(ParameterReference p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseTime(Time t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseType(Type type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseTypeParm(TypeParm t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String caseVarRef(VarRef v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String defaultCase(EObject object) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

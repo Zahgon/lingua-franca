@@ -1,17 +1,21 @@
 package org.lflang.target.property;
 
-/** Directive to instruct the code generator to not produce line directives. */
+/**
+ * Directive to instruct the code generator to not produce line directives.
+ */
 public final class NoSourceMappingProperty extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final NoSourceMappingProperty INSTANCE = new NoSourceMappingProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final NoSourceMappingProperty INSTANCE = new NoSourceMappingProperty();
 
-  private NoSourceMappingProperty() {
-    super();
-  }
+    private NoSourceMappingProperty() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "no-source-mapping";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

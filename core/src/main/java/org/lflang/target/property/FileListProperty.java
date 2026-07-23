@@ -10,47 +10,37 @@ import org.lflang.target.property.type.UnionType;
 
 public abstract class FileListProperty extends TargetProperty<List<String>, UnionType> {
 
-  public FileListProperty() {
-    super(UnionType.FILE_OR_FILE_ARRAY);
-  }
-
-  @Override
-  public List<String> initialValue() {
-    return new ArrayList<>();
-  }
-
-  @Override
-  public void update(TargetConfig config, List<String> value) {
-    var files = new ArrayList<>(value);
-    var existing = config.get(this);
-    if (config.isSet(this)) {
-      existing.forEach(
-          f -> {
-            if (!files.contains(f)) {
-              files.add(f);
-            }
-          });
+    public FileListProperty() {
+        super(UnionType.FILE_OR_FILE_ARRAY);
     }
-    config.set(this, files.stream().sorted(String::compareTo).toList());
-  }
 
-  @Override
-  protected List<String> fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.elementToListOfStrings(node);
-  }
+    @Override
+    public List<String> initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected List<String> fromString(String string, MessageReporter reporter) {
-    throw new UnsupportedOperationException("Not supported yet.");
-  }
+    @Override
+    public void update(TargetConfig config, List<String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(List<String> value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    protected List<String> fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean loadFromImport() {
-    return true;
-  }
+    @Override
+    protected List<String> fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Element toAstElement(List<String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean loadFromImport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -1,29 +1,30 @@
-/*************
- * Copyright (c) 2021, TU Dresden.
+/**
+ * **********
+ *  Copyright (c) 2021, TU Dresden.
  *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions are met:
  *
- * 1. Redistributions of source code must retain the above copyright notice,
- * this list of conditions and the following disclaimer.
+ *  1. Redistributions of source code must retain the above copyright notice,
+ *  this list of conditions and the following disclaimer.
  *
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- * this list of conditions and the following disclaimer in the documentation
- * and/or other materials provided with the distribution.
+ *  2. Redistributions in binary form must reproduce the above copyright notice,
+ *  this list of conditions and the following disclaimer in the documentation
+ *  and/or other materials provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
- * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
- * POSSIBILITY OF SUCH DAMAGE.
- ***************/
-
+ *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ *  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ *  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ *  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+ *  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ *  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ *  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ *  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ *  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ *  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ *  POSSIBILITY OF SUCH DAMAGE.
+ * *************
+ */
 package org.lflang.validation;
 
 import java.lang.reflect.Method;
@@ -40,41 +41,39 @@ import org.lflang.lf.Time;
 
 public class BaseLFValidator extends AbstractLFValidator {
 
-  @Check(CheckType.FAST)
-  public void checkTime(Time time) {
-    if (!ASTUtils.isValidTime(time)) {
-      error(
-          "Invalid time unit. " + "Should be one of " + TimeUnit.list() + ".", Literals.TIME__UNIT);
-    }
-  }
-
-  /**
-   * Provides convenient access to the inner state of the validator.
-   *
-   * <p>The validator only gives protected access to its own state. With this class, we can grant
-   * access to the inner state to other objects.
-   *
-   * @author Christian Menard
-   */
-  protected class ValidatorStateAccess {
-    public EObject getCurrentObject() {
-      return BaseLFValidator.this.getCurrentObject();
+    @Check(CheckType.FAST)
+    public void checkTime(Time time) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Method getCurrentMethod() {
-      return BaseLFValidator.this.getCurrentMethod();
-    }
+    /**
+     * Provides convenient access to the inner state of the validator.
+     *
+     * <p>The validator only gives protected access to its own state. With this class, we can grant
+     * access to the inner state to other objects.
+     *
+     * @author Christian Menard
+     */
+    protected class ValidatorStateAccess {
 
-    public DiagnosticChain getChain() {
-      return BaseLFValidator.this.getChain();
-    }
+        public EObject getCurrentObject() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public CheckMode getCheckMode() {
-      return BaseLFValidator.this.getCheckMode();
-    }
+        public Method getCurrentMethod() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public Map<Object, Object> getContext() {
-      return BaseLFValidator.this.getContext();
+        public DiagnosticChain getChain() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public CheckMode getCheckMode() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Map<Object, Object> getContext() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

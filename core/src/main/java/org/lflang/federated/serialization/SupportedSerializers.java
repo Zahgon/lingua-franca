@@ -7,27 +7,28 @@ package org.lflang.federated.serialization;
  * @ingroup Federated
  */
 public enum SupportedSerializers {
-  NATIVE("native"), // Dangerous: just copies the memory layout of the sender
-  ROS2("ros2"),
-  PROTO("proto"),
-  CUSTOM("");
 
-  private String serializer;
+    // Dangerous: just copies the memory layout of the sender
+    NATIVE("native"),
+    ROS2("ros2"),
+    PROTO("proto"),
+    CUSTOM("");
 
-  SupportedSerializers(String serializer) {
-    this.serializer = serializer;
-  }
+    private String serializer;
 
-  public String getSerializer() {
-    return serializer;
-  }
+    SupportedSerializers(String serializer) {
+        this.serializer = serializer;
+    }
 
-  public void setSerializer(String serializer) {
-    this.serializer = serializer;
-  }
+    public String getSerializer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static SupportedSerializers fromCustomString(String serializer) {
-    CUSTOM.setSerializer(serializer);
-    return CUSTOM;
-  }
+    public void setSerializer(String serializer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static SupportedSerializers fromCustomString(String serializer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

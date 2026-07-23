@@ -10,46 +10,37 @@ import java.util.List;
  * @ingroup LSP
  */
 public class LibraryFile {
-  private String label; // The label (name) associated with the LF file.
-  private String uri; // The URI specifying the location of the LF file.
-  private List<ReactorNode> children; // The list of reactors included within the LF file.
 
-  /**
-   * Constructs a new LibraryFile with the specified URI.
-   *
-   * @param uri The URI specifying the location of the LF file.
-   */
-  public LibraryFile(String uri) {
-    this.uri = uri;
-    String[] splits = uri.split("/");
-    this.label = splits[splits.length - 1];
-    this.children = new ArrayList<>();
-  }
+    // The label (name) associated with the LF file.
+    private String label;
 
-  /**
-   * Retrieves the label (name) of the LF file.
-   *
-   * @return The label (name) of the LF file.
-   */
-  public String getLabel() {
-    return label;
-  }
+    // The URI specifying the location of the LF file.
+    private String uri;
 
-  /**
-   * Retrieves the URI specifying the location of the LF file.
-   *
-   * @return The URI specifying the location of the LF file.
-   */
-  public String getUri() {
-    return uri;
-  }
+    // The list of reactors included within the LF file.
+    private List<ReactorNode> children;
 
-  /**
-   * Retrieves the list of children nodes of the tree.
-   *
-   * @return The list of children nodes of the tree.
-   */
-  public List<ReactorNode> getChildren() {
-    return children;
-  }
+    /**
+     * Constructs a new LibraryFile with the specified URI.
+     *
+     * @param uri The URI specifying the location of the LF file.
+     */
+    public LibraryFile(String uri) {
+        this.uri = uri;
+        String[] splits = uri.split("/");
+        this.label = splits[splits.length - 1];
+        this.children = new ArrayList<>();
+    }
+
+    public String getLabel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<ReactorNode> getChildren() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

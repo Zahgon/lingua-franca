@@ -12,51 +12,42 @@ import org.lflang.lf.StateVar;
  */
 public class TSTypes implements TargetTypes {
 
-  private static TSTypes INSTANCE = new TSTypes();
+    private static TSTypes INSTANCE = new TSTypes();
 
-  private TSTypes() {}
-
-  @Override
-  public String getTargetType(StateVar s) {
-    var type = TargetTypes.super.getTargetType(s);
-    if (!ASTUtils.isInitialized(s)) {
-      return "%s | undefined".formatted(type);
-    } else {
-      return type;
+    private TSTypes() {
     }
-  }
 
-  @Override
-  public boolean supportsGenerics() {
-    return true;
-  }
-
-  @Override
-  public String getTargetTimeType() {
-    return "TimeValue";
-  }
-
-  @Override
-  public String getTargetTagType() {
-    return "TimeValue";
-  }
-
-  @Override
-  public String getTargetUndefinedType() {
-    return "unknown";
-  }
-
-  @Override
-  public String getTargetTimeExpr(TimeValue value) {
-    if (value.unit != null) {
-      return "TimeValue.%s(%s)".formatted(value.unit.getCanonicalName(), value.time);
-    } else {
-      // The value must be zero.
-      return "TimeValue.zero()";
+    @Override
+    public String getTargetType(StateVar s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static TSTypes getInstance() {
-    return INSTANCE;
-  }
+    @Override
+    public boolean supportsGenerics() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getTargetTimeType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getTargetTagType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getTargetUndefinedType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getTargetTimeExpr(TimeValue value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static TSTypes getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

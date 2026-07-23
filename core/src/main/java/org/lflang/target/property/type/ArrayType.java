@@ -11,48 +11,35 @@ import org.lflang.lf.Element;
  * @author Marten Lohstroh
  */
 public enum ArrayType implements TargetPropertyType {
-  STRING_ARRAY(PrimitiveType.STRING),
-  FILE_ARRAY(PrimitiveType.FILE);
 
-  /** Type parameter of this array type. */
-  public final TargetPropertyType type;
+    STRING_ARRAY(PrimitiveType.STRING), FILE_ARRAY(PrimitiveType.FILE);
 
-  /**
-   * Private constructor to create a new array type.
-   *
-   * @param type The type of elements in the array.
-   */
-  ArrayType(TargetPropertyType type) {
-    this.type = type;
-  }
+    /**
+     * Type parameter of this array type.
+     */
+    public final TargetPropertyType type;
 
-  /**
-   * Check that the passed in element represents an array and ensure that its elements are all of
-   * the correct type.
-   */
-  @Override
-  public boolean check(Element e, String name, MessageReporter r) {
-    Array array = e.getArray();
-    if (array != null) {
-      List<Element> elements = array.getElements();
-      var valid = true;
-      for (int i = 0; i < elements.size(); i++) {
-        valid &= this.type.check(elements.get(i), "Entry", r);
-      }
-      return valid;
+    /**
+     * Private constructor to create a new array type.
+     *
+     * @param type The type of elements in the array.
+     */
+    ArrayType(TargetPropertyType type) {
+        this.type = type;
     }
-    return false;
-  }
 
-  /** Return true of the given element is an array. */
-  @Override
-  public boolean validate(Element e) {
-    return e.getArray() != null;
-  }
+    @Override
+    public boolean check(Element e, String name, MessageReporter r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Return a human-readable description of this type. */
-  @Override
-  public String toString() {
-    return "an array of which each element is " + this.type.toString();
-  }
+    @Override
+    public boolean validate(Element e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

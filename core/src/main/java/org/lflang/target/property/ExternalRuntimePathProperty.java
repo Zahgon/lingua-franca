@@ -6,22 +6,23 @@ package org.lflang.target.property;
  */
 public final class ExternalRuntimePathProperty extends StringProperty {
 
-  /** Singleton target property instance. */
-  public static final ExternalRuntimePathProperty INSTANCE = new ExternalRuntimePathProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final ExternalRuntimePathProperty INSTANCE = new ExternalRuntimePathProperty();
 
-  private ExternalRuntimePathProperty() {
-    super();
-  }
+    private ExternalRuntimePathProperty() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "external-runtime-path";
-  }
-
-  //  public String value(GeneratorArguments args) {
-  //    if (args.externalRuntimeUri() != null) {
-  //      return Paths.get(args.externalRuntimeUri()).toString();
-  //    }
-  //    return null;
-  //  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+    //  public String value(GeneratorArguments args) {
+    //    if (args.externalRuntimeUri() != null) {
+    //      return Paths.get(args.externalRuntimeUri()).toString();
+    //    }
+    //    return null;
+    //  }
 }

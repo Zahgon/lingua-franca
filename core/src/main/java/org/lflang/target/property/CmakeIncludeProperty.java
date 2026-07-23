@@ -13,35 +13,37 @@ import org.lflang.lf.Element;
  */
 public final class CmakeIncludeProperty extends FileListProperty {
 
-  /** Singleton target property instance. */
-  public static final CmakeIncludeProperty INSTANCE = new CmakeIncludeProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final CmakeIncludeProperty INSTANCE = new CmakeIncludeProperty();
 
-  private CmakeIncludeProperty() {
-    super();
-  }
+    private CmakeIncludeProperty() {
+        super();
+    }
 
-  @Override
-  protected List<String> fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.elementToListOfStrings(node);
-  }
+    @Override
+    protected List<String> fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected List<String> fromString(String string, MessageReporter reporter) {
-    throw new UnsupportedOperationException("Not supported yet.");
-  }
+    @Override
+    protected List<String> fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(List<String> value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    public Element toAstElement(List<String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "cmake-include";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean loadFromFederate() {
-    return true;
-  }
+    @Override
+    public boolean loadFromFederate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

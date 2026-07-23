@@ -7,27 +7,27 @@ import org.lflang.target.property.type.PrimitiveType;
 
 public abstract class BooleanProperty extends TargetProperty<Boolean, PrimitiveType> {
 
-  protected BooleanProperty() {
-    super(PrimitiveType.BOOLEAN);
-  }
+    protected BooleanProperty() {
+        super(PrimitiveType.BOOLEAN);
+    }
 
-  @Override
-  public Boolean initialValue() {
-    return false;
-  }
+    @Override
+    public Boolean initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Boolean fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.toBoolean(node);
-  }
+    @Override
+    public Boolean fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected Boolean fromString(String string, MessageReporter reporter) {
-    return Boolean.parseBoolean(string);
-  }
+    @Override
+    protected Boolean fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(Boolean value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    public Element toAstElement(Boolean value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -14,18 +14,17 @@ import picocli.CommandLine.Spec;
  * @ingroup CLI
  */
 class VersionProvider implements IVersionProvider {
-  /*
+
+    /*
    * Here, picocli will inject the CommandSpec (full command hierarchy) of the
    * command that uses this version provider. This allows this version
    * provider to be reused among multiple commands.
    */
-  @Spec CommandSpec spec;
+    @Spec
+    CommandSpec spec;
 
-  // Method invoked by picocli to get the version info.
-  public String[] getVersion() {
-    return new String[] {
-      // "lfc", "lff", etc.
-      spec.qualifiedName() + " " + LocalStrings.VERSION
-    };
-  }
+    // Method invoked by picocli to get the version info.
+    public String[] getVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -53,115 +53,96 @@ import org.lflang.util.IteratorUtil;
  * @author Marten Lohstroh
  */
 public class InstantiationGraph extends PrecedenceGraph<Reactor> {
-  /** A mapping from reactors to the sites of their instantiation. */
-  protected final HashMultimap<Reactor, Instantiation> reactorToInstantiation =
-      HashMultimap.create();
 
-  /** A mapping from reactor classes to their declarations. */
-  protected final HashMultimap<Reactor, ReactorDecl> reactorToDecl = HashMultimap.create();
+    /**
+     * A mapping from reactors to the sites of their instantiation.
+     */
+    protected final HashMultimap<Reactor, Instantiation> reactorToInstantiation = HashMultimap.create();
 
-  /**
-   * Return the instantiations that point to a given reactor definition. If none are known, returns
-   * an empty set. * The returned set may be unmodifiable.
-   */
-  public Set<Instantiation> getInstantiations(final Reactor definition) {
-    Set<Instantiation> instantiations = this.reactorToInstantiation.get(definition);
-    if (instantiations != null) {
-      return instantiations;
-    } else {
-      return Collections.emptySet();
+    /**
+     * A mapping from reactor classes to their declarations.
+     */
+    protected final HashMultimap<Reactor, ReactorDecl> reactorToDecl = HashMultimap.create();
+
+    public Set<Instantiation> getInstantiations(final Reactor definition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Return the declarations that point to a given reactor definition. A declaration is either a
-   * reactor definition or an import statement.
-   */
-  public Set<ReactorDecl> getDeclarations(final Reactor definition) {
-    return this.reactorToDecl.get(definition);
-  }
-
-  /**
-   * Return the reactor definitions referenced by instantiations in this graph ordered
-   * topologically. Each reactor in the returned list is preceded by any reactors that it may
-   * instantiate.
-   */
-  public List<Reactor> getReactors() {
-    return this.nodesInTopologicalOrder();
-  }
-
-  /**
-   * Construct an instantiation graph based on the given AST and, if the detectCycles argument is
-   * true, run Tarjan's algorithm to detect cyclic dependencies between instantiations.
-   *
-   * @param resource The resource associated with the AST.
-   * @param detectCycles Whether or not to detect cycles.
-   */
-  public InstantiationGraph(final Resource resource, final boolean detectCycles) {
-    final Iterable<Instantiation> instantiations =
-        Iterables.filter(IteratorUtil.asIterable(resource.getAllContents()), Instantiation.class);
-    Optional<Reactor> main =
-        IteratorUtil.asFilteredStream(resource.getAllContents(), Reactor.class)
-            .filter(reactor -> reactor.isMain() || reactor.isFederated())
-            .findFirst();
-
-    if (main.isPresent()) {
-      this.addNode(main.get());
+    public Set<ReactorDecl> getDeclarations(final Reactor definition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    for (final Instantiation i : instantiations) {
-      this.buildGraph(i, new HashSet<>());
-    }
-    if (detectCycles) {
-      this.detectCycles();
-    }
-  }
 
-  /**
-   * Construct an instantiation graph based on the given AST and, if the detectCycles argument is
-   * true, run Tarjan's algorithm to detect cyclic dependencies between instantiations.
-   *
-   * @param model The root of the AST.
-   * @param detectCycles Whether or not to detect cycles.
-   */
-  public InstantiationGraph(final Model model, final boolean detectCycles) {
-    for (final Reactor r : model.getReactors()) {
-      for (final Instantiation i : ASTUtils.allInstantiations(r)) {
-        this.buildGraph(i, new HashSet<>());
-      }
+    public List<Reactor> getReactors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (detectCycles) {
-      this.detectCycles();
-    }
-  }
 
-  /**
-   * Traverse the AST and build this precedence graph relating the encountered instantiations. Also
-   * map each reactor to all declarations associated with it and each reactor to the sites of its
-   * instantiations.
-   */
-  private void buildGraph(final Instantiation instantiation, final Set<Instantiation> visited) {
-    final ReactorDecl decl = instantiation.getReactorClass();
-    final Reactor reactor = ASTUtils.toDefinition(decl);
-    if (reactor != null) {
-      Reactor container = ASTUtils.getEnclosingReactor(instantiation);
-      if (visited.add(instantiation)) {
-        this.reactorToInstantiation.put(reactor, instantiation);
-        this.reactorToDecl.put(reactor, decl);
-        if (container != null) {
-          this.addEdge(container, reactor);
-        } else {
-          this.addNode(reactor);
+    /**
+     * Construct an instantiation graph based on the given AST and, if the detectCycles argument is
+     * true, run Tarjan's algorithm to detect cyclic dependencies between instantiations.
+     *
+     * @param resource The resource associated with the AST.
+     * @param detectCycles Whether or not to detect cycles.
+     */
+    public InstantiationGraph(final Resource resource, final boolean detectCycles) {
+        final Iterable<Instantiation> instantiations = Iterables.filter(IteratorUtil.asIterable(resource.getAllContents()), Instantiation.class);
+        Optional<Reactor> main = IteratorUtil.asFilteredStream(resource.getAllContents(), Reactor.class).filter(reactor -> reactor.isMain() || reactor.isFederated()).findFirst();
+        if (main.isPresent()) {
+            this.addNode(main.get());
         }
-        for (final Instantiation inst : ASTUtils.allInstantiations(reactor)) {
-          this.buildGraph(inst, visited);
+        for (final Instantiation i : instantiations) {
+            this.buildGraph(i, new HashSet<>());
         }
-        // Also have to look for instantiations inside modes.
-        for (final Mode mode : reactor.getModes()) {
-          for (final Instantiation inst : mode.getInstantiations()) {
-            this.buildGraph(inst, visited);
-          }
+        if (detectCycles) {
+            this.detectCycles();
         }
-      }
     }
-  }
+
+    /**
+     * Construct an instantiation graph based on the given AST and, if the detectCycles argument is
+     * true, run Tarjan's algorithm to detect cyclic dependencies between instantiations.
+     *
+     * @param model The root of the AST.
+     * @param detectCycles Whether or not to detect cycles.
+     */
+    public InstantiationGraph(final Model model, final boolean detectCycles) {
+        for (final Reactor r : model.getReactors()) {
+            for (final Instantiation i : ASTUtils.allInstantiations(r)) {
+                this.buildGraph(i, new HashSet<>());
+            }
+        }
+        if (detectCycles) {
+            this.detectCycles();
+        }
+    }
+
+    /**
+     * Traverse the AST and build this precedence graph relating the encountered instantiations. Also
+     * map each reactor to all declarations associated with it and each reactor to the sites of its
+     * instantiations.
+     */
+    private void buildGraph(final Instantiation instantiation, final Set<Instantiation> visited) {
+        final ReactorDecl decl = instantiation.getReactorClass();
+        final Reactor reactor = ASTUtils.toDefinition(decl);
+        if (reactor != null) {
+            Reactor container = ASTUtils.getEnclosingReactor(instantiation);
+            if (visited.add(instantiation)) {
+                this.reactorToInstantiation.put(reactor, instantiation);
+                this.reactorToDecl.put(reactor, decl);
+                if (container != null) {
+                    this.addEdge(container, reactor);
+                } else {
+                    this.addNode(reactor);
+                }
+                for (final Instantiation inst : ASTUtils.allInstantiations(reactor)) {
+                    this.buildGraph(inst, visited);
+                }
+                // Also have to look for instantiations inside modes.
+                for (final Mode mode : reactor.getModes()) {
+                    for (final Instantiation inst : mode.getInstantiations()) {
+                        this.buildGraph(inst, visited);
+                    }
+                }
+            }
+        }
+    }
 }

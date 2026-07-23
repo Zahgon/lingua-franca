@@ -18,69 +18,70 @@ import org.lflang.lf.Watchdog;
  */
 public class WatchdogInstance extends TriggerInstance<Watchdog> {
 
-  /** Create a new watchdog instance associated with the given reactor instance. */
-  public WatchdogInstance(Watchdog definition, ReactorInstance reactor) {
-    super(definition, reactor);
-    if (definition.getTimeout() != null) {
-      // Get the timeout value given in the watchdog declaration.
-      this.timeout = reactor.getTimeValue(definition.getTimeout());
-    } else {
-      // NOTE: The grammar does not allow the timeout to be omitted, so this should not occur.
-      this.timeout = TimeValue.ZERO;
+    /**
+     * Create a new watchdog instance associated with the given reactor instance.
+     */
+    public WatchdogInstance(Watchdog definition, ReactorInstance reactor) {
+        super(definition, reactor);
+        if (definition.getTimeout() != null) {
+            // Get the timeout value given in the watchdog declaration.
+            this.timeout = reactor.getTimeValue(definition.getTimeout());
+        } else {
+            // NOTE: The grammar does not allow the timeout to be omitted, so this should not occur.
+            this.timeout = TimeValue.ZERO;
+        }
+        this.name = definition.getName();
+        this.definition = definition;
+        this.reactor = reactor;
+        for (VarRef effect : definition.getEffects()) {
+            Variable variable = effect.getVariable();
+            if (variable instanceof Action) {
+                // Effect is an Action.
+                var actionInstance = reactor.lookupActionInstance((Action) variable);
+                if (actionInstance != null)
+                    this.effects.add(actionInstance);
+            }
+            // Otherwise, do nothing (effect is either a mode or an unresolved reference).
+        }
     }
 
-    this.name = definition.getName();
-    this.definition = definition;
-    this.reactor = reactor;
-    for (VarRef effect : definition.getEffects()) {
-      Variable variable = effect.getVariable();
-      if (variable instanceof Action) {
-        // Effect is an Action.
-        var actionInstance = reactor.lookupActionInstance((Action) variable);
-        if (actionInstance != null) this.effects.add(actionInstance);
-      }
-      // Otherwise, do nothing (effect is either a mode or an unresolved reference).
+    //////////////////////////////////////////////////////
+    //// Public methods.
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  //////////////////////////////////////////////////////
-  //// Public methods.
+    public Watchdog getDefinition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getName() {
-    return this.name;
-  }
+    public TimeValue getTimeout() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Watchdog getDefinition() {
-    return this.definition;
-  }
+    public ReactorInstance getReactor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public TimeValue getTimeout() {
-    return this.timeout;
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public ReactorInstance getReactor() {
-    return this.reactor;
-  }
+    //////////////////////////////////////////////////////
+    //// Public fields.
+    /**
+     * The ports or actions that this reaction may write to.
+     */
+    public Set<TriggerInstance<? extends Variable>> effects = new LinkedHashSet<>();
 
-  @Override
-  public String toString() {
-    return "WatchdogInstance " + name + "(" + timeout.toString() + ")";
-  }
+    //////////////////////////////////////////////////////
+    //// Private fields.
+    private final TimeValue timeout;
 
-  //////////////////////////////////////////////////////
-  //// Public fields.
+    private final String name;
 
-  /** The ports or actions that this reaction may write to. */
-  public Set<TriggerInstance<? extends Variable>> effects = new LinkedHashSet<>();
+    private final Watchdog definition;
 
-  //////////////////////////////////////////////////////
-  //// Private fields.
-
-  private final TimeValue timeout;
-
-  private final String name;
-
-  private final Watchdog definition;
-
-  private final ReactorInstance reactor;
+    private final ReactorInstance reactor;
 }

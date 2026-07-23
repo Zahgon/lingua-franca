@@ -13,19 +13,20 @@ import org.lflang.lf.Reactor;
  * @ingroup Diagram
  */
 public abstract class AbstractAction implements IAction {
-  public Object sourceElement(final KGraphElement elem) {
-    return elem.getProperty(KlighdInternalProperties.MODEL_ELEMEMT);
-  }
 
-  public boolean sourceIs(KNode node, Class<?> clazz) {
-    return clazz.isInstance(sourceElement(node));
-  }
+    public Object sourceElement(final KGraphElement elem) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean sourceIsReactor(final KNode node) {
-    return sourceElement(node) instanceof Reactor;
-  }
+    public boolean sourceIs(KNode node, Class<?> clazz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Reactor sourceAsReactor(final KNode node) {
-    return sourceIsReactor(node) ? (Reactor) sourceElement(node) : null;
-  }
+    public boolean sourceIsReactor(final KNode node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Reactor sourceAsReactor(final KNode node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

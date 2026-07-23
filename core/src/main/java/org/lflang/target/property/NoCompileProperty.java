@@ -1,17 +1,21 @@
 package org.lflang.target.property;
 
-/** If true, do not invoke the target compiler or build command. The default is false. */
+/**
+ * If true, do not invoke the target compiler or build command. The default is false.
+ */
 public final class NoCompileProperty extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final NoCompileProperty INSTANCE = new NoCompileProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final NoCompileProperty INSTANCE = new NoCompileProperty();
 
-  private NoCompileProperty() {
-    super();
-  }
+    private NoCompileProperty() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "no-compile";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

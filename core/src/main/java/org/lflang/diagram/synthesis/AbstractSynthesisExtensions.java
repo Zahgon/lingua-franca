@@ -14,26 +14,27 @@ import org.eclipse.emf.ecore.EObject;
  */
 public abstract class AbstractSynthesisExtensions {
 
-  @Inject private AbstractDiagramSynthesis<?> delegate;
+    @Inject
+    private AbstractDiagramSynthesis<?> delegate;
 
-  public boolean getBooleanValue(SynthesisOption option) {
-    return delegate.getBooleanValue(option);
-  }
+    public boolean getBooleanValue(SynthesisOption option) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public float getFloatValue(SynthesisOption option) {
-    return delegate.getFloatValue(option);
-  }
+    public float getFloatValue(SynthesisOption option) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Object getObjectValue(final SynthesisOption option) {
-    return delegate.getObjectValue(option);
-  }
+    public Object getObjectValue(final SynthesisOption option) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public <T extends EObject> T associateWith(T derived, Object source) {
-    return delegate.associateWith(derived, source);
-  }
+    public <T extends EObject> T associateWith(T derived, Object source) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unchecked")
-  public <T extends AbstractDiagramSynthesis<?>> T getRootSynthesis() {
-    return (T) delegate;
-  }
+    @SuppressWarnings("unchecked")
+    public <T extends AbstractDiagramSynthesis<?>> T getRootSynthesis() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

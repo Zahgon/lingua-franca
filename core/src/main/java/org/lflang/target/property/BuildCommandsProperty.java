@@ -14,35 +14,37 @@ import org.lflang.target.property.type.UnionType;
  */
 public final class BuildCommandsProperty extends TargetProperty<List<String>, UnionType> {
 
-  /** Singleton target property instance. */
-  public static final BuildCommandsProperty INSTANCE = new BuildCommandsProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final BuildCommandsProperty INSTANCE = new BuildCommandsProperty();
 
-  private BuildCommandsProperty() {
-    super(UnionType.STRING_OR_STRING_ARRAY);
-  }
+    private BuildCommandsProperty() {
+        super(UnionType.STRING_OR_STRING_ARRAY);
+    }
 
-  @Override
-  public List<String> initialValue() {
-    return new ArrayList<>();
-  }
+    @Override
+    public List<String> initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<String> fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.elementToListOfStrings(node);
-  }
+    @Override
+    public List<String> fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected List<String> fromString(String string, MessageReporter reporter) {
-    throw new UnsupportedOperationException("Not supported yet.");
-  }
+    @Override
+    protected List<String> fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(List<String> value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    public Element toAstElement(List<String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "build";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -9,40 +9,33 @@ import java.util.Objects;
  */
 public class BuildArgs {
 
-  private String uri;
+    private String uri;
 
-  private String json;
+    private String json;
 
-  public String getUri() {
-    return uri;
-  }
-
-  public void setUri(String uri) {
-    this.uri = uri;
-  }
-
-  public String getJson() {
-    return json;
-  }
-
-  public void setJson(String json) {
-    this.json = json;
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    public String getUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
-    }
-    BuildArgs buildArgs = (BuildArgs) o;
-    return Objects.equals(uri, buildArgs.uri) && Objects.equals(json, buildArgs.json);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(uri, json);
-  }
+    public void setUri(String uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setJson(String json) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

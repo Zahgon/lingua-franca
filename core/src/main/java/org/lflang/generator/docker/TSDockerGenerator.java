@@ -12,44 +12,45 @@ import org.lflang.generator.LFGeneratorContext;
  */
 public class TSDockerGenerator extends DockerGenerator {
 
-  /** Construct a new Docker generator. */
-  public TSDockerGenerator(LFGeneratorContext context) {
-    super(context);
-  }
+    /**
+     * Construct a new Docker generator.
+     */
+    public TSDockerGenerator(LFGeneratorContext context) {
+        super(context);
+    }
 
-  @Override
-  protected String generateCopyOfExecutable() {
-    var lfModuleName = context.getFileConfig().name;
-    return "COPY --from=builder /lingua-franca/%s .".formatted(lfModuleName);
-  }
+    @Override
+    protected String generateCopyOfExecutable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected String generateRunForMakingExecutableDir() {
-    return "RUN mkdir dist";
-  }
+    @Override
+    protected String generateRunForMakingExecutableDir() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected String generateCopyForSources() {
-    return "COPY . .";
-  }
+    @Override
+    protected String generateCopyForSources() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<String> defaultEntryPoint() {
-    return List.of("node", "dist/%s.js".formatted(context.getFileConfig().name));
-  }
+    @Override
+    public List<String> defaultEntryPoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected String generateRunForInstallingDeps() {
-    return "RUN apk add git && npm install -g pnpm";
-  }
+    @Override
+    protected String generateRunForInstallingDeps() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected List<String> defaultBuildCommands() {
-    return List.of("pnpm install", "pnpm run build");
-  }
+    @Override
+    protected List<String> defaultBuildCommands() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String defaultImage() {
-    return "node:alpine";
-  }
+    @Override
+    public String defaultImage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

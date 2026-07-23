@@ -12,34 +12,36 @@ import org.lflang.target.property.type.LoggingType.LogLevel;
  */
 public final class LoggingProperty extends TargetProperty<LogLevel, LoggingType> {
 
-  /** Singleton target property instance. */
-  public static final LoggingProperty INSTANCE = new LoggingProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final LoggingProperty INSTANCE = new LoggingProperty();
 
-  private LoggingProperty() {
-    super(new LoggingType());
-  }
+    private LoggingProperty() {
+        super(new LoggingType());
+    }
 
-  @Override
-  public LogLevel initialValue() {
-    return LogLevel.getDefault();
-  }
+    @Override
+    public LogLevel initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected LogLevel fromAst(Element node, MessageReporter reporter) {
-    return fromString(ASTUtils.elementToSingleString(node), reporter);
-  }
+    @Override
+    protected LogLevel fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected LogLevel fromString(String string, MessageReporter reporter) {
-    return LogLevel.valueOf(string.toUpperCase());
-  }
+    protected LogLevel fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(LogLevel value) {
-    return ASTUtils.toElement(value.toString());
-  }
+    @Override
+    public Element toAstElement(LogLevel value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "logging";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

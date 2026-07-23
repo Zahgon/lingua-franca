@@ -9,30 +9,8 @@ import org.lflang.lf.Connection;
  * @ingroup Federated
  */
 public class FedUtils {
-  /**
-   * Get the serializer for the `connection` between `srcFederate` and `dstFederate`.
-   */
-  public static SupportedSerializers getSerializer(
-      Connection connection, FederateInstance srcFederate, FederateInstance dstFederate) {
-    // Get the serializer
-    SupportedSerializers serializer = SupportedSerializers.NATIVE;
-    if (connection.getSerializer() != null) {
-      boolean isCustomSerializer = true;
-      for (SupportedSerializers method : SupportedSerializers.values()) {
-        if (method.name().equalsIgnoreCase(connection.getSerializer().getType())) {
-          serializer =
-              SupportedSerializers.valueOf(connection.getSerializer().getType().toUpperCase());
-          isCustomSerializer = false;
-          break;
-        }
-      }
-      if (isCustomSerializer) {
-        serializer = SupportedSerializers.fromCustomString(connection.getSerializer().getType());
-      }
+
+    public static SupportedSerializers getSerializer(Connection connection, FederateInstance srcFederate, FederateInstance dstFederate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // Add it to the list of enabled serializers for the source and destination federates
-    srcFederate.enabledSerializers.add(serializer);
-    dstFederate.enabledSerializers.add(serializer);
-    return serializer;
-  }
 }

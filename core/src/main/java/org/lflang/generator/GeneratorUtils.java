@@ -29,149 +29,59 @@ import org.lflang.target.property.KeepaliveProperty;
  */
 public class GeneratorUtils {
 
-  private GeneratorUtils() {
-    // utility class
-  }
-
-  /** Return the target declaration found in the given resource. */
-  public static TargetDecl findTargetDecl(Resource resource) {
-    return findAll(resource, TargetDecl.class).iterator().next();
-  }
-
-  /**
-   * Look for physical actions in 'resource'. If appropriate, set keepalive to true in
-   * `targetConfig`. This is a helper function for setTargetConfig. It should not be used elsewhere.
-   */
-  public static void accommodatePhysicalActionsIfPresent(
-      Set<Resource> resources,
-      boolean setsKeepAliveOptionAutomatically,
-      TargetConfig targetConfig,
-      MessageReporter messageReporter) {
-    if (!setsKeepAliveOptionAutomatically) {
-      return;
+    private GeneratorUtils() {
+        // utility class
     }
-    for (Resource resource : resources) {
-      for (Action action : findAll(resource, Action.class)) {
-        if (action.getOrigin() == ActionOrigin.PHYSICAL
-            && !targetConfig.isSet(KeepaliveProperty.INSTANCE)
-            && !targetConfig.get(KeepaliveProperty.INSTANCE)) {
-          // Keepalive was explicitly set to false; set it to true.
 
-          KeepaliveProperty.INSTANCE.override(targetConfig, true);
-          String message =
-              String.format(
-                  "Setting %s to true because of the physical action %s.",
-                  KeepaliveProperty.INSTANCE.name(), action.getName());
-          messageReporter.at(action).warning(message);
-          return;
+    public static TargetDecl findTargetDecl(Resource resource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void accommodatePhysicalActionsIfPresent(Set<Resource> resources, boolean setsKeepAliveOptionAutomatically, TargetConfig targetConfig, MessageReporter messageReporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static <T> Iterable<T> findAll(Resource resource, Class<T> nodeType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Set<Resource> getResources(Iterable<Reactor> reactors) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Collect all resources associated with reactor through class inheritance.
+     */
+    private static void addInheritedResources(Reactor reactor, Set<Resource> resources, Set<Reactor> visitedReactors) {
+        // Skip if we've already processed this reactor
+        if (reactor == null || visitedReactors.contains(reactor)) {
+            return;
         }
-      }
-    }
-  }
-
-  /**
-   * Return all instances of `eObjectType` in `resource`.
-   *
-   * @param resource A resource to be searched.
-   * @param nodeType The type of the desired parse tree nodes.
-   * @param <T> The type of the desired parse tree nodes.
-   * @return all instances of `eObjectType` in `resource`
-   */
-  public static <T> Iterable<T> findAll(Resource resource, Class<T> nodeType) {
-    return () -> IteratorExtensions.filter(resource.getAllContents(), nodeType);
-  }
-
-  /**
-   * Return the resources that provide the given reactors and their ancestors.
-   *
-   * @param reactors The reactors for which to find containing resources.
-   * @return the resources that provide the given reactors.
-   */
-  public static Set<Resource> getResources(Iterable<Reactor> reactors) {
-    Set<Resource> resources = new LinkedHashSet<>();
-    Set<Reactor> visitedReactors = new HashSet<>();
-    for (Reactor r : reactors) {
-      addInheritedResources(r, resources, visitedReactors);
-    }
-    return resources;
-  }
-
-  /** Collect all resources associated with reactor through class inheritance. */
-  private static void addInheritedResources(
-      Reactor reactor, Set<Resource> resources, Set<Reactor> visitedReactors) {
-    // Skip if we've already processed this reactor
-    if (reactor == null || visitedReactors.contains(reactor)) {
-      return;
-    }
-    visitedReactors.add(reactor);
-    resources.add(reactor.eResource());
-
-    // Process superclasses - each reactor may have different superclasses even if in the same file
-    for (var s : reactor.getSuperClasses()) {
-      Reactor superReactor = null;
-      if (s instanceof ImportedReactor i) {
-        superReactor = i.getReactorClass();
-      } else if (s instanceof Reactor r) {
-        superReactor = r;
-      }
-      if (superReactor != null) {
-        addInheritedResources(superReactor, resources, visitedReactors);
-      }
-    }
-  }
-
-  /**
-   * If the mode is Mode.EPOCH (the code generator is running in an Eclipse IDE), then refresh the
-   * project. This will ensure that any generated files become visible in the project.
-   *
-   * @param resource The resource.
-   * @param compilerMode An indicator of whether Epoch is running.
-   */
-  public static void refreshProject(Resource resource, Mode compilerMode) {
-    if (compilerMode == LFGeneratorContext.Mode.EPOCH) {
-      URI uri = resource.getURI();
-      if (uri.isPlatformResource()) { // This condition should normally be met when running Epoch
-        IResource member =
-            ResourcesPlugin.getWorkspace().getRoot().findMember(uri.toPlatformString(true));
-        try {
-          member.getProject().refreshLocal(IResource.DEPTH_INFINITE, null);
-        } catch (CoreException e) {
-          System.err.println("Unable to refresh workspace: " + e);
+        visitedReactors.add(reactor);
+        resources.add(reactor.eResource());
+        // Process superclasses - each reactor may have different superclasses even if in the same file
+        for (var s : reactor.getSuperClasses()) {
+            Reactor superReactor = null;
+            if (s instanceof ImportedReactor i) {
+                superReactor = i.getReactorClass();
+            } else if (s instanceof Reactor r) {
+                superReactor = r;
+            }
+            if (superReactor != null) {
+                addInheritedResources(superReactor, resources, visitedReactors);
+            }
         }
-      }
     }
-  }
 
-  /** Return whether the operating system is Windows. */
-  public static boolean isHostWindows() {
-    return System.getProperty("os.name").toLowerCase().contains("win");
-  }
+    public static void refreshProject(Resource resource, Mode compilerMode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Check whether code can be generated; report any problems and inform the context accordingly.
-   *
-   * @return Whether it is possible to generate code.
-   */
-  public static boolean canGenerate(
-      Boolean errorsOccurred,
-      Instantiation mainDef,
-      MessageReporter messageReporter,
-      LFGeneratorContext context) {
-    // stop if there are any errors found in the program by doGenerate() in GeneratorBase
-    if (errorsOccurred) {
-      context.finish(GeneratorResult.FAILED);
-      return false;
+    public static boolean isHostWindows() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // abort if there is no main reactor
-    if (mainDef == null) {
-      messageReporter
-          .nowhere()
-          .info(
-              "The given Lingua Franca program does not define a main reactor. Therefore, no code"
-                  + " was generated.");
-      context.finish(GeneratorResult.NOTHING);
-      return false;
+
+    public static boolean canGenerate(Boolean errorsOccurred, Instantiation mainDef, MessageReporter messageReporter, LFGeneratorContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return true;
-  }
 }

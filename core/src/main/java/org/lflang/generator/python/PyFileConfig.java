@@ -12,13 +12,13 @@ import org.lflang.generator.c.CFileConfig;
  * @ingroup Generator
  */
 public class PyFileConfig extends CFileConfig {
-  public PyFileConfig(Resource resource, Path srcGenBasePath, boolean useHierarchicalBin)
-      throws IOException {
-    super(resource, srcGenBasePath, useHierarchicalBin);
-  }
 
-  @Override
-  protected String getExecutableExtension() {
-    return GeneratorUtils.isHostWindows() ? ".bat" : "";
-  }
+    public PyFileConfig(Resource resource, Path srcGenBasePath, boolean useHierarchicalBin) throws IOException {
+        super(resource, srcGenBasePath, useHierarchicalBin);
+    }
+
+    @Override
+    protected String getExecutableExtension() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

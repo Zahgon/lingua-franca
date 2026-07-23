@@ -8,15 +8,17 @@ package org.lflang.target.property;
  */
 public final class ExportDependencyGraphProperty extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final ExportDependencyGraphProperty INSTANCE = new ExportDependencyGraphProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final ExportDependencyGraphProperty INSTANCE = new ExportDependencyGraphProperty();
 
-  private ExportDependencyGraphProperty() {
-    super();
-  }
+    private ExportDependencyGraphProperty() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "export-dependency-graph";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

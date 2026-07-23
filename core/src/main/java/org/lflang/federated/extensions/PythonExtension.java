@@ -30,242 +30,63 @@ import org.lflang.target.property.type.CoordinationModeType.CoordinationMode;
  */
 public class PythonExtension extends CExtension {
 
-  @Override
-  protected void generateCMakeInclude(FederateInstance federate, FederationFileConfig fileConfig)
-      throws IOException {
-    // Generate the CMake include file for the federate.
-    // This is needed to ensure that LF_SOURCE_DIRECTORY, etc. are defined.
-    CExtensionUtils.generateCMakeInclude(federate, fileConfig);
-  }
-
-  @Override
-  protected String generateSerializationIncludes(
-      FederateInstance federate, FederationFileConfig fileConfig) {
-    CodeBuilder code = new CodeBuilder();
-    for (SupportedSerializers serialization : federate.enabledSerializers) {
-      switch (serialization) {
-        case NATIVE:
-          {
-            FedNativePythonSerialization pickler = new FedNativePythonSerialization();
-            code.pr(pickler.generatePreambleForSupport().toString());
-          }
-        case CUSTOM:
-          {
-            FedCustomPythonSerialization serializer =
-                new FedCustomPythonSerialization(serialization.getSerializer());
-            code.pr(serializer.generatePreambleForSupport().toString());
-          }
-        case PROTO:
-          {
-            // Nothing needs to be done
-          }
-        case ROS2:
-          {
-            // FIXME: Not supported yet
-          }
-      }
+    @Override
+    protected void generateCMakeInclude(FederateInstance federate, FederationFileConfig fileConfig) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return code.getCode();
-  }
 
-  @Override
-  public String getNetworkBufferType() {
-    return "void*";
-  }
-
-  @Override
-  public String outputInitializationBody() {
-    return """
-extern reaction_t* port_absent_reaction[];
-void lf_enqueue_port_absent_reactions(environment_t*);
-LF_PRINT_DEBUG("Adding network port absent reaction to table.");
-static long _lf_sender_idx = -1;
-if (_lf_sender_idx < 0) {
-  // This is never instantiated in a bank, hence the instance_id is 0.
-  _lf_sender_idx = lf_py_get_nonnegative_integer_parameter("__main__", self->_lf_name, 0, "sender_index");
-  if (_lf_sender_idx < 0) {
-    lf_print_error_and_exit("Failed to read sender_index parameter for network sender. Should never happen.");
-  }
-}
-port_absent_reaction[_lf_sender_idx] = &self->_lf__reaction_2;
-LF_PRINT_DEBUG("Added network output control reaction to table. Enqueueing it...");
-lf_enqueue_port_absent_reactions(self->base.environment);
-""";
-  }
-
-  @Override
-  public void addSenderIndexParameter(Reactor sender) {
-    var senderIndexParameter = LfFactory.eINSTANCE.createParameter();
-    senderIndexParameter.setName("sender_index");
-    var senderIndexParameterInit = LfFactory.eINSTANCE.createInitializer();
-    var senderIndexParameterInitExpr = LfFactory.eINSTANCE.createLiteral();
-    senderIndexParameterInitExpr.setLiteral("0");
-    senderIndexParameterInit.setAssign(true);
-    senderIndexParameterInit.setExpr(senderIndexParameterInitExpr);
-    senderIndexParameter.setInit(senderIndexParameterInit);
-    sender.getParameters().add(senderIndexParameter);
-  }
-
-  @Override
-  public void supplySenderIndexParameter(Instantiation inst, int idx) {
-    var senderIndex = LfFactory.eINSTANCE.createAssignment();
-    var senderIndexParameter = LfFactory.eINSTANCE.createParameter();
-    senderIndexParameter.setName("sender_index");
-    senderIndex.setLhs(senderIndexParameter);
-    var senderIndexInitializer = LfFactory.eINSTANCE.createInitializer();
-    senderIndexInitializer.setAssign(true);
-    var senderIndexInitializerExpression = LfFactory.eINSTANCE.createLiteral();
-    senderIndexInitializerExpression.setLiteral(String.valueOf(idx));
-    senderIndexInitializer.setAssign(true);
-    senderIndexInitializer.setExpr(senderIndexInitializerExpression);
-    senderIndex.setRhs(senderIndexInitializer);
-    inst.getParameters().add(senderIndex);
-  }
-
-  @Override
-  public String generateNetworkSenderBody(
-      VarRef sendingPort,
-      VarRef receivingPort,
-      FedConnectionInstance connection,
-      InferredType type,
-      CoordinationMode coordinationMode,
-      MessageReporter messageReporter) {
-    var result = new CodeBuilder();
-    result.pr(PyUtil.generateGILAcquireCode() + "\n");
-    result.pr(
-        super.generateNetworkSenderBody(
-            sendingPort, receivingPort, connection, type, coordinationMode, messageReporter));
-    result.pr(PyUtil.generateGILReleaseCode() + "\n");
-    return result.getCode();
-  }
-
-  @Override
-  public String generateNetworkReceiverBody(
-      Action action,
-      VarRef sendingPort,
-      VarRef receivingPort,
-      FedConnectionInstance connection,
-      InferredType type,
-      CoordinationMode coordinationMode,
-      MessageReporter messageReporter) {
-    var result = new CodeBuilder();
-    result.pr(PyUtil.generateGILAcquireCode() + "\n");
-    result.pr(
-        super.generateNetworkReceiverBody(
-            action,
-            sendingPort,
-            receivingPort,
-            connection,
-            type,
-            coordinationMode,
-            messageReporter));
-    result.pr(PyUtil.generateGILReleaseCode() + "\n");
-    return result.getCode();
-  }
-
-  @Override
-  protected void deserialize(
-      Action action,
-      VarRef receivingPort,
-      FedConnectionInstance connection,
-      InferredType type,
-      String receiveRef,
-      CodeBuilder result,
-      MessageReporter messageReporter) {
-    String value;
-    switch (connection.getSerializer()) {
-      case NATIVE -> {
-        value = action.getName();
-        FedNativePythonSerialization pickler = new FedNativePythonSerialization();
-        result.pr(pickler.generateNetworkDeserializerCode(value, null));
-        // Use token to set ports and destructor
-        result.pr(
-            "lf_token_t* token = lf_new_token((void*)"
-                + receiveRef
-                + ", "
-                + FedSerialization.deserializedVarName
-                + ", 1);\n");
-        result.pr("lf_set_destructor(" + receiveRef + ", python_count_decrement);\n");
-        result.pr("lf_set_token(" + receiveRef + ", token);\n");
-      }
-      case CUSTOM -> {
-        value = action.getName();
-        FedCustomPythonSerialization serializer =
-            new FedCustomPythonSerialization(connection.getSerializer().getSerializer());
-        result.pr(serializer.generateNetworkDeserializerCode(value, null));
-        // Use token to set ports and destructor
-        result.pr(
-            "lf_token_t* token = lf_new_token((void*)"
-                + receiveRef
-                + ", "
-                + FedSerialization.deserializedVarName
-                + ", 1);\n");
-        result.pr("lf_set_destructor(" + receiveRef + ", python_count_decrement);\n");
-        result.pr("lf_set_token(" + receiveRef + ", token);\n");
-      }
-      case PROTO ->
-          throw new UnsupportedOperationException("Protobuf serialization is not supported yet.");
-      case ROS2 ->
-          throw new UnsupportedOperationException("ROS2 serialization is not supported yet.");
+    @Override
+    protected String generateSerializationIncludes(FederateInstance federate, FederationFileConfig fileConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  protected void serializeAndSend(
-      FedConnectionInstance connection,
-      InferredType type,
-      String sendRef,
-      CodeBuilder result,
-      String sendingFunction,
-      String commonArgs,
-      MessageReporter messageReporter) {
-    String lengthExpression;
-    String pointerExpression;
-    switch (connection.getSerializer()) {
-      case NATIVE -> {
-        var variableToSerialize = sendRef + "->value";
-        FedNativePythonSerialization pickler = new FedNativePythonSerialization();
-        lengthExpression = pickler.serializedBufferLength();
-        pointerExpression = pickler.serializedBufferVar();
-        result.pr(pickler.generateNetworkSerializerCode(variableToSerialize, null));
-        result.pr("size_t _lf_message_length = " + lengthExpression + ";");
-        result.pr(sendingFunction + "(" + commonArgs + ", " + pointerExpression + ");\n");
-        // Decrease the reference count for serialized_pyobject
-        result.pr("Py_XDECREF(serialized_pyobject);\n");
-      }
-      case CUSTOM -> {
-        var variableToSerialize = sendRef + "->value";
-        FedCustomPythonSerialization serializer =
-            new FedCustomPythonSerialization(connection.getSerializer().getSerializer());
-        lengthExpression = serializer.serializedBufferLength();
-        pointerExpression = serializer.serializedBufferVar();
-        result.pr(serializer.generateNetworkSerializerCode(variableToSerialize, null));
-        result.pr("size_t _lf_message_length = " + lengthExpression + ";");
-        result.pr(sendingFunction + "(" + commonArgs + ", " + pointerExpression + ");\n");
-        // Decrease the reference count for serialized_pyobject
-        result.pr("Py_XDECREF(serialized_pyobject);\n");
-      }
-      case PROTO ->
-          throw new UnsupportedOperationException("Protobuf serialization is not supported yet.");
-      case ROS2 ->
-          throw new UnsupportedOperationException("ROS2 serialization is not supported yet.");
+    @Override
+    public String getNetworkBufferType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void annotateReaction(Reaction reaction) {
-    super.annotateReaction(reaction);
-    ASTUtils.addReactionAttribute(reaction, "_c_body");
-  }
+    @Override
+    public String outputInitializationBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String generatePreamble(
-      FederateInstance federate,
-      FederationFileConfig fileConfig,
-      RtiConfig rtiConfig,
-      MessageReporter messageReporter)
-      throws IOException {
-    writePreambleFile(federate, fileConfig, rtiConfig, messageReporter);
-    return "";
-  }
+    @Override
+    public void addSenderIndexParameter(Reactor sender) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void supplySenderIndexParameter(Instantiation inst, int idx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String generateNetworkSenderBody(VarRef sendingPort, VarRef receivingPort, FedConnectionInstance connection, InferredType type, CoordinationMode coordinationMode, MessageReporter messageReporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String generateNetworkReceiverBody(Action action, VarRef sendingPort, VarRef receivingPort, FedConnectionInstance connection, InferredType type, CoordinationMode coordinationMode, MessageReporter messageReporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void deserialize(Action action, VarRef receivingPort, FedConnectionInstance connection, InferredType type, String receiveRef, CodeBuilder result, MessageReporter messageReporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void serializeAndSend(FedConnectionInstance connection, InferredType type, String sendRef, CodeBuilder result, String sendingFunction, String commonArgs, MessageReporter messageReporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void annotateReaction(Reaction reaction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String generatePreamble(FederateInstance federate, FederationFileConfig fileConfig, RtiConfig rtiConfig, MessageReporter messageReporter) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

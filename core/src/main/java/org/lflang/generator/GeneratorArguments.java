@@ -19,18 +19,9 @@ import java.util.List;
  * @author Marten Lohstroh
  * @ingroup Generator
  */
-public record GeneratorArguments(
-    boolean clean,
-    URI externalRuntimeUri,
-    boolean hierarchicalBin,
-    JsonObject jsonObject,
-    boolean lint,
-    boolean quiet,
-    URI rti,
-    List<Argument<?>> overrides) {
+public record GeneratorArguments(boolean clean, URI externalRuntimeUri, boolean hierarchicalBin, JsonObject jsonObject, boolean lint, boolean quiet, URI rti, List<Argument<?>> overrides) {
 
-  /** Return a record with none of the arguments set. */
-  public static GeneratorArguments none() {
-    return new GeneratorArguments(false, null, false, null, false, false, null, List.of());
-  }
+    public static GeneratorArguments none() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

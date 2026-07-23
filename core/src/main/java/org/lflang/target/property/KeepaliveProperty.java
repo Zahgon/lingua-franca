@@ -6,15 +6,17 @@ package org.lflang.target.property;
  */
 public final class KeepaliveProperty extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final KeepaliveProperty INSTANCE = new KeepaliveProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final KeepaliveProperty INSTANCE = new KeepaliveProperty();
 
-  private KeepaliveProperty() {
-    super();
-  }
+    private KeepaliveProperty() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "keepalive";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

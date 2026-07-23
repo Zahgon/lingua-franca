@@ -1,17 +1,21 @@
 package org.lflang.target.property;
 
-/** If true, check the generated verification model. The default is false. */
+/**
+ * If true, check the generated verification model. The default is false.
+ */
 public final class VerifyProperty extends BooleanProperty {
 
-  /** Singleton target property instance. */
-  public static final VerifyProperty INSTANCE = new VerifyProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final VerifyProperty INSTANCE = new VerifyProperty();
 
-  private VerifyProperty() {
-    super();
-  }
+    private VerifyProperty() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "verify";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

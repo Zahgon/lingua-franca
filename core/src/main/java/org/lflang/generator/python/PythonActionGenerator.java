@@ -10,13 +10,8 @@ import org.lflang.lf.Action;
  * @ingroup Generator
  */
 public class PythonActionGenerator {
-  public static String generateAliasTypeDef(
-      TypeParameterizedReactor tpr, Action action, String genericActionType) {
 
-    return "typedef "
-        + genericActionType
-        + " "
-        + CGenerator.variableStructType(action, tpr, false)
-        + ";";
-  }
+    public static String generateAliasTypeDef(TypeParameterizedReactor tpr, Action action, String genericActionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

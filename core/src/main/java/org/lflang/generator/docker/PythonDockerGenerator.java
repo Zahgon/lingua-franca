@@ -10,28 +10,25 @@ import org.lflang.generator.LFGeneratorContext;
  * @ingroup Docker
  */
 public class PythonDockerGenerator extends CDockerGenerator {
-  public static final String DEFAULT_BASE_IMAGE = "python:3.10-alpine";
 
-  public PythonDockerGenerator(LFGeneratorContext context) {
-    super(context);
-  }
+    public static final String DEFAULT_BASE_IMAGE = "python:3.10-alpine";
 
-  @Override
-  public String defaultImage() {
-    return DEFAULT_BASE_IMAGE;
-  }
+    public PythonDockerGenerator(LFGeneratorContext context) {
+        super(context);
+    }
 
-  @Override
-  protected String generateCopyOfExecutable() {
-    var lfModuleName = context.getFileConfig().name;
-    return String.join(
-        "\n",
-        super.generateCopyOfExecutable(),
-        "COPY --from=builder /lingua-franca/%s/src-gen ./src-gen".formatted(lfModuleName));
-  }
+    @Override
+    public String defaultImage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<String> defaultEntryPoint() {
-    return List.of("python3", "-u", "src-gen/" + context.getFileConfig().name + ".py");
-  }
+    @Override
+    protected String generateCopyOfExecutable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<String> defaultEntryPoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

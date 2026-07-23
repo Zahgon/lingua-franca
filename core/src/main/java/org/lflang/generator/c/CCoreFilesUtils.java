@@ -11,19 +11,19 @@ import java.util.List;
  */
 public class CCoreFilesUtils {
 
-  public static List<String> getCTargetSrc() {
-    return List.of("lib/schedule.c");
-  }
+    public static List<String> getCTargetSrc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static List<String> getCTargetHeader() {
-    return List.of("include/api/schedule.h");
-  }
+    public static List<String> getCTargetHeader() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String getCTargetSetHeader() {
-    return "include/api/reaction_macros.h";
-  }
+    public static String getCTargetSetHeader() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String getCTargetSetUndefHeader() {
-    return "include/api/reaction_macros_undef.h";
-  }
+    public static String getCTargetSetUndefHeader() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

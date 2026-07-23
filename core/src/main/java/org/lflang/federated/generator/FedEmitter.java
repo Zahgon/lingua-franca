@@ -19,59 +19,26 @@ import org.lflang.lf.Reactor;
  */
 public class FedEmitter {
 
-  private final FederationFileConfig fileConfig;
-  private final Reactor originalMainReactor;
-  private final MessageReporter messageReporter;
-  private final RtiConfig rtiConfig;
+    private final FederationFileConfig fileConfig;
 
-  public FedEmitter(
-      FederationFileConfig fileConfig,
-      Reactor originalMainReactor,
-      MessageReporter messageReporter,
-      RtiConfig rtiConfig) {
-    this.fileConfig = fileConfig;
-    this.originalMainReactor = originalMainReactor;
-    this.messageReporter = messageReporter;
-    this.rtiConfig = rtiConfig;
-  }
+    private final Reactor originalMainReactor;
 
-  /** Generate a .lf file for federate `federate`. */
-  Map<Path, CodeMap> generateFederate(
-      LFGeneratorContext context, FederateInstance federate, List<String> federateNames)
-      throws IOException {
-    String fedName = federate.name;
-    Files.createDirectories(fileConfig.getSrcPath());
-    messageReporter
-        .nowhere()
-        .info(
-            "##### Generating code for federate "
-                + fedName
-                + " in directory "
-                + fileConfig.getSrcPath());
+    private final MessageReporter messageReporter;
 
-    String federateCode =
-        String.join(
-            "\n",
-            new FedTargetEmitter()
-                .generateTarget(
-                    context, federateNames, federate, fileConfig, messageReporter, rtiConfig),
-            new FedImportEmitter().generateImports(federate, fileConfig),
-            new FedPreambleEmitter()
-                .generatePreamble(federate, fileConfig, rtiConfig, messageReporter),
-            new FedReactorEmitter().generateReactorDefinitions(federate),
-            new FedMainEmitter()
-                .generateMainReactor(federate, originalMainReactor, messageReporter));
-    Map<Path, CodeMap> codeMapMap = new HashMap<>();
-    var lfFilePath = lfFilePath(fileConfig, federate);
-    try (var srcWriter = Files.newBufferedWriter(lfFilePath)) {
-      var codeMap = CodeMap.fromGeneratedCode(federateCode);
-      codeMapMap.put(lfFilePath, codeMap);
-      srcWriter.write(codeMap.getGeneratedCode());
+    private final RtiConfig rtiConfig;
+
+    public FedEmitter(FederationFileConfig fileConfig, Reactor originalMainReactor, MessageReporter messageReporter, RtiConfig rtiConfig) {
+        this.fileConfig = fileConfig;
+        this.originalMainReactor = originalMainReactor;
+        this.messageReporter = messageReporter;
+        this.rtiConfig = rtiConfig;
     }
-    return codeMapMap;
-  }
 
-  public static Path lfFilePath(FederationFileConfig fileConfig, FederateInstance federate) {
-    return fileConfig.getSrcPath().resolve(federate.name + ".lf");
-  }
+    Map<Path, CodeMap> generateFederate(LFGeneratorContext context, FederateInstance federate, List<String> federateNames) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Path lfFilePath(FederationFileConfig fileConfig, FederateInstance federate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

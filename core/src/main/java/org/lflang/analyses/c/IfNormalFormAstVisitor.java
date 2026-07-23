@@ -22,70 +22,49 @@ import java.util.List;
  */
 public class IfNormalFormAstVisitor extends CBaseAstVisitor<Void> {
 
-  public CAst.StatementSequenceNode INF = new CAst.StatementSequenceNode();
+    public CAst.StatementSequenceNode INF = new CAst.StatementSequenceNode();
 
-  @Override
-  public Void visitStatementSequenceNode(
-      CAst.StatementSequenceNode node, List<CAst.AstNode> conditions) {
-    for (CAst.AstNode child : node.children) {
-      visit(child, conditions);
+    @Override
+    public Void visitStatementSequenceNode(CAst.StatementSequenceNode node, List<CAst.AstNode> conditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
 
-  @Override
-  public Void visitAssignmentNode(CAst.AssignmentNode node, List<CAst.AstNode> conditions) {
-    this.INF.children.add(generateIfBlock(node, conditions));
-    return null;
-  }
-
-  @Override
-  public Void visitSetPortNode(CAst.SetPortNode node, List<CAst.AstNode> conditions) {
-    this.INF.children.add(generateIfBlock(node, conditions));
-    return null;
-  }
-
-  @Override
-  public Void visitScheduleActionNode(CAst.ScheduleActionNode node, List<CAst.AstNode> conditions) {
-    this.INF.children.add(generateIfBlock(node, conditions));
-    return null;
-  }
-
-  @Override
-  public Void visitScheduleActionIntNode(
-      CAst.ScheduleActionIntNode node, List<CAst.AstNode> conditions) {
-    this.INF.children.add(generateIfBlock(node, conditions));
-    return null;
-  }
-
-  @Override
-  public Void visitIfBlockNode(CAst.IfBlockNode node, List<CAst.AstNode> conditions) {
-    List<CAst.AstNode> leftConditions = new ArrayList<>(conditions);
-    leftConditions.add(node.left);
-    visit(((CAst.IfBodyNode) node.right).left, leftConditions);
-    if (((CAst.IfBodyNode) node.right).right != null) {
-      List<CAst.AstNode> rightConditions = new ArrayList<>(conditions);
-      // Add a not node.
-      CAst.LogicalNotNode notNode = new CAst.LogicalNotNode();
-      notNode.child = node.left; // Negate the condition.
-      rightConditions.add(notNode);
-      visit(((CAst.IfBodyNode) node.right).right, rightConditions);
+    @Override
+    public Void visitAssignmentNode(CAst.AssignmentNode node, List<CAst.AstNode> conditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
 
-  private CAst.IfBlockNode generateIfBlock(CAst.AstNode node, List<CAst.AstNode> conditions) {
-    // Create an If Block node.
-    CAst.IfBlockNode ifNode = new CAst.IfBlockNode();
-    // Set the condition of the if block node.
-    CAst.AstNode conjunction = AstUtils.takeConjunction(conditions);
-    ifNode.left = conjunction;
-    // Create a new body node.
-    CAst.IfBodyNode body = new CAst.IfBodyNode();
-    ifNode.right = body;
-    // Set the then branch to the assignment.
-    body.left = node;
+    @Override
+    public Void visitSetPortNode(CAst.SetPortNode node, List<CAst.AstNode> conditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return ifNode;
-  }
+    @Override
+    public Void visitScheduleActionNode(CAst.ScheduleActionNode node, List<CAst.AstNode> conditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Void visitScheduleActionIntNode(CAst.ScheduleActionIntNode node, List<CAst.AstNode> conditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Void visitIfBlockNode(CAst.IfBlockNode node, List<CAst.AstNode> conditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private CAst.IfBlockNode generateIfBlock(CAst.AstNode node, List<CAst.AstNode> conditions) {
+        // Create an If Block node.
+        CAst.IfBlockNode ifNode = new CAst.IfBlockNode();
+        // Set the condition of the if block node.
+        CAst.AstNode conjunction = AstUtils.takeConjunction(conditions);
+        ifNode.left = conjunction;
+        // Create a new body node.
+        CAst.IfBodyNode body = new CAst.IfBodyNode();
+        ifNode.right = body;
+        // Set the then branch to the assignment.
+        body.left = node;
+        return ifNode;
+    }
 }

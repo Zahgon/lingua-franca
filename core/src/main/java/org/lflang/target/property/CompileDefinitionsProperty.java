@@ -14,58 +14,49 @@ import org.lflang.target.property.type.StringDictionaryType;
  * <p>The first string is the definition itself, and the second string is the value to attribute to
  * that definition, if any. The second value could be left empty.
  */
-public final class CompileDefinitionsProperty
-    extends TargetProperty<Map<String, String>, StringDictionaryType> {
+public final class CompileDefinitionsProperty extends TargetProperty<Map<String, String>, StringDictionaryType> {
 
-  /** Singleton target property instance. */
-  public static final CompileDefinitionsProperty INSTANCE = new CompileDefinitionsProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final CompileDefinitionsProperty INSTANCE = new CompileDefinitionsProperty();
 
-  private CompileDefinitionsProperty() {
-    super(StringDictionaryType.COMPILE_DEFINITION);
-  }
-
-  @Override
-  public void update(TargetConfig config, Map<String, String> value) {
-    var pairs = new HashMap<>(value);
-    var existing = config.get(this);
-    if (config.isSet(this)) {
-      existing.forEach(
-          (k, v) -> {
-            if (!pairs.containsKey(k)) {
-              pairs.put(k, v);
-            }
-          });
+    private CompileDefinitionsProperty() {
+        super(StringDictionaryType.COMPILE_DEFINITION);
     }
-    config.set(this, pairs);
-  }
 
-  @Override
-  public Map<String, String> initialValue() {
-    return Map.of();
-  }
+    @Override
+    public void update(TargetConfig config, Map<String, String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected Map<String, String> fromAst(Element node, MessageReporter reporter) {
-    return ASTUtils.elementToStringMaps(node);
-  }
+    @Override
+    public Map<String, String> initialValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected Map<String, String> fromString(String string, MessageReporter reporter) {
-    throw new UnsupportedOperationException("Not supported yet.");
-  }
+    @Override
+    protected Map<String, String> fromAst(Element node, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Element toAstElement(Map<String, String> value) {
-    return ASTUtils.toElement(value);
-  }
+    @Override
+    protected Map<String, String> fromString(String string, MessageReporter reporter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "compile-definitions";
-  }
+    @Override
+    public Element toAstElement(Map<String, String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean loadFromImport() {
-    return true;
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean loadFromImport() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

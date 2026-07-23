@@ -6,15 +6,17 @@ package org.lflang.target.property;
  */
 public final class ProtobufsProperty extends FileListProperty {
 
-  /** Singleton target property instance. */
-  public static final ProtobufsProperty INSTANCE = new ProtobufsProperty();
+    /**
+     * Singleton target property instance.
+     */
+    public static final ProtobufsProperty INSTANCE = new ProtobufsProperty();
 
-  private ProtobufsProperty() {
-    super();
-  }
+    private ProtobufsProperty() {
+        super();
+    }
 
-  @Override
-  public String name() {
-    return "protobufs";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

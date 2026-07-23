@@ -34,226 +34,109 @@ import java.util.Set;
  */
 public class MixedRadixInt {
 
-  /**
-   * Create a mixed radix number with the specified digits and radixes, which are given low-order
-   * digits first. If there is one more digit than radixes, throw an exception.
-   *
-   * @param digits The digits, or null to get a zero-valued number.
-   * @param radixes The radixes.
-   * @param permutation The permutation matrix, or null for the default permutation.
-   */
-  public MixedRadixInt(List<Integer> digits, List<Integer> radixes, List<Integer> permutation) {
-    if (radixes == null
-        || (digits != null && digits.size() > radixes.size())
-        || (permutation != null && permutation.size() != radixes.size())) {
-      throw new IllegalArgumentException("Invalid constructor arguments.");
-    }
-    this.radixes = ImmutableList.copyOf(radixes);
-    if (digits != null) {
-      this.digits = digits;
-    } else {
-      this.digits = new ArrayList<>(1);
-      this.digits.add(0);
-    }
-    if (permutation != null) {
-      // Check the permutation matrix.
-      Set<Integer> indices = new HashSet<>();
-      for (int p : permutation) {
-        if (p < 0 || p >= radixes.size() || indices.contains(p)) {
-          throw new IllegalArgumentException(
-              "Permutation list is required to be a permutation of [0, 1, ... , n-1].");
+    /**
+     * Create a mixed radix number with the specified digits and radixes, which are given low-order
+     * digits first. If there is one more digit than radixes, throw an exception.
+     *
+     * @param digits The digits, or null to get a zero-valued number.
+     * @param radixes The radixes.
+     * @param permutation The permutation matrix, or null for the default permutation.
+     */
+    public MixedRadixInt(List<Integer> digits, List<Integer> radixes, List<Integer> permutation) {
+        if (radixes == null || (digits != null && digits.size() > radixes.size()) || (permutation != null && permutation.size() != radixes.size())) {
+            throw new IllegalArgumentException("Invalid constructor arguments.");
         }
-        indices.add(p);
-      }
-      this.permutation = permutation;
+        this.radixes = ImmutableList.copyOf(radixes);
+        if (digits != null) {
+            this.digits = digits;
+        } else {
+            this.digits = new ArrayList<>(1);
+            this.digits.add(0);
+        }
+        if (permutation != null) {
+            // Check the permutation matrix.
+            Set<Integer> indices = new HashSet<>();
+            for (int p : permutation) {
+                if (p < 0 || p >= radixes.size() || indices.contains(p)) {
+                    throw new IllegalArgumentException("Permutation list is required to be a permutation of [0, 1, ... , n-1].");
+                }
+                indices.add(p);
+            }
+            this.permutation = permutation;
+        }
     }
-  }
 
-  /** A zero-valued mixed radix number with just one digit will radix 1. */
-  public static final MixedRadixInt ZERO = new MixedRadixInt(null, List.of(1), null);
+    /**
+     * A zero-valued mixed radix number with just one digit will radix 1.
+     */
+    public static final MixedRadixInt ZERO = new MixedRadixInt(null, List.of(1), null);
 
-  //////////////////////////////////////////////////////////
-  //// Public methods
-
-  /** Get the value as an integer. */
-  public int get() {
-    return get(0);
-  }
-
-  /**
-   * Get the value as an integer after dropping the first n digits.
-   *
-   * @param n The number of digits to drop.
-   */
-  public int get(int n) {
-    int result = 0;
-    int scale = 1;
-    if (n < 0) n = 0;
-    for (int i = n; i < radixes.size(); i++) {
-      if (i >= digits.size()) return result;
-      result += digits.get(i) * scale;
-      scale *= radixes.get(i);
+    //////////////////////////////////////////////////////////
+    //// Public methods
+    public int get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  /** Return the digits. This is assured of returning as many digits as there are radixes. */
-  public List<Integer> getDigits() {
-    while (digits.size() < radixes.size()) {
-      digits.add(0);
+    public int get(int n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return digits;
-  }
 
-  /** Return the permutation list. */
-  public List<Integer> getPermutation() {
-    if (permutation == null) {
-      // Construct a default permutation.
-      permutation = new ArrayList<>(radixes.size());
-      for (int i = 0; i < radixes.size(); i++) {
-        permutation.add(i);
-      }
+    public List<Integer> getDigits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return permutation;
-  }
 
-  /** Return the radixes. */
-  public List<Integer> getRadixes() {
-    return radixes;
-  }
-
-  /**
-   * Increment the number by one, using the permutation vector to determine the order in which the
-   * digits are incremented. If an overflow occurs, then a radix-infinity digit will be added to the
-   * digits array if there isn't one there already.
-   */
-  public void increment() {
-    int i = 0;
-    while (i < radixes.size()) {
-      int digit_to_increment = getPermutation().get(i);
-      while (digit_to_increment >= digits.size()) {
-        digits.add(0);
-      }
-      digits.set(digit_to_increment, digits.get(digit_to_increment) + 1);
-      if (digits.get(digit_to_increment) >= radixes.get(digit_to_increment)) {
-        digits.set(digit_to_increment, 0);
-        i++;
-      } else {
-        return; // All done.
-      }
+    public List<Integer> getPermutation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Return the magnitude of this PMR, which is defined to be the number of times that increment()
-   * would need to invoked starting with zero before the value returned by {@link #get()} would be
-   * reached.
-   */
-  public int magnitude() {
-    int factor = 1;
-    int result = 0;
-    List<Integer> p = getPermutation();
-    for (int i = 0; i < radixes.size(); i++) {
-      if (digits.size() <= i) return result;
-      result += factor * digits.get(p.get(i));
-      factor *= radixes.get(p.get(i));
+    public List<Integer> getRadixes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  /**
-   * Return the number of digits in this mixed radix number. This is the size of the radixes list.
-   */
-  public int numDigits() {
-    return radixes.size();
-  }
-
-  /**
-   * Set the value of this number to equal that of the specified integer.
-   *
-   * @param v The ordinary integer value of this number.
-   */
-  public void set(int v) {
-    // it does not make sense to call set
-    int temp = v;
-    int count = 0;
-    for (int radix : radixes) {
-      var digit = radix == 0 ? 0 : temp % radix;
-      if (count >= digits.size()) {
-        digits.add(digit);
-      } else {
-        digits.set(count, digit);
-      }
-      count++;
-      temp = temp == 0 ? temp : temp / radix;
+    public void increment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Set the magnitude of this number to equal that of the specified integer, which is the number of
-   * times that increment must be invoked from zero for the value returned by {@link #get()} to
-   * equal v.
-   *
-   * @param v The new magnitude of this number.
-   */
-  public void setMagnitude(int v) {
-    int temp = v;
-    for (int i = 0; i < radixes.size(); i++) {
-      int p = getPermutation().get(i);
-      while (digits.size() < p + 1) digits.add(0);
-      var r = radixes.get(p);
-      if (r == 0 && v == 0) {
-        digits.set(p, 0); // zero does not make sense here, but we have to put something.
-      } else {
-        digits.set(p, temp % r);
-        temp = temp / r;
-      }
+    public int magnitude() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Give a string representation of the number, where each digit is represented as n%r, where r is
-   * the radix.
-   */
-  @Override
-  public String toString() {
-    List<String> pieces = new LinkedList<>();
-    Iterator<Integer> radixIterator = radixes.iterator();
-    for (int digit : digits) {
-      if (!radixIterator.hasNext()) {
-        pieces.add(digit + "%infinity");
-      } else {
-        pieces.add(digit + "%" + radixIterator.next());
-      }
+    public int numDigits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return String.join(", ", pieces);
-  }
 
-  @Override
-  public int hashCode() {
-    int sum = 0;
-    for (var radix : radixes) sum = sum * 31 + radix;
-    for (var digit : digits) sum = sum * 31 + digit;
-    for (var p : permutation) sum = sum * 31 + p;
-    return sum;
-  }
+    public void set(int v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean equals(Object obj) {
-    return obj instanceof MixedRadixInt mri
-        && radixes.equals(mri.radixes)
-        && digits.equals(mri.digits)
-        && permutation.equals(mri.permutation);
-  }
+    public void setMagnitude(int v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public MixedRadixInt copy() {
-    return new MixedRadixInt(List.copyOf(digits), List.copyOf(radixes), List.copyOf(permutation));
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  //////////////////////////////////////////////////////////
-  //// Private variables
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private final ImmutableList<Integer> radixes;
-  private final List<Integer> digits;
-  private List<Integer> permutation;
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public MixedRadixInt copy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    //////////////////////////////////////////////////////////
+    //// Private variables
+    private final ImmutableList<Integer> radixes;
+
+    private final List<Integer> digits;
+
+    private List<Integer> permutation;
 }

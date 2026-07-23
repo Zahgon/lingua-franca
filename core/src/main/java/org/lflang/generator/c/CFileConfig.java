@@ -11,25 +11,20 @@ import org.lflang.FileConfig;
  * @ingroup Generator
  */
 public class CFileConfig extends FileConfig {
-  private final Path includePath;
 
-  public CFileConfig(Resource resource, Path srcGenBasePath, boolean useHierarchicalBin)
-      throws IOException {
-    super(resource, srcGenBasePath, useHierarchicalBin);
-    var includeDir = getOutPath().resolve("include");
-    includePath =
-        !useHierarchicalBin
-            ? includeDir
-            : includeDir
-                .resolve(getOutPath().relativize(srcPath))
-                .resolve(srcFile.getFileName().toString().split("\\.")[0]);
-  }
+    private final Path includePath;
 
-  public Path getIncludePath() {
-    return includePath;
-  }
+    public CFileConfig(Resource resource, Path srcGenBasePath, boolean useHierarchicalBin) throws IOException {
+        super(resource, srcGenBasePath, useHierarchicalBin);
+        var includeDir = getOutPath().resolve("include");
+        includePath = !useHierarchicalBin ? includeDir : includeDir.resolve(getOutPath().relativize(srcPath)).resolve(srcFile.getFileName().toString().split("\\.")[0]);
+    }
 
-  public String getRuntimeIncludePath() {
-    return "/lib/c/reactor-c/include";
-  }
+    public Path getIncludePath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getRuntimeIncludePath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -24,20 +24,18 @@ package org.lflang.graph;
 
 import java.util.HashMap;
 
-/** Maps a node in the graph to its annotation. Creates a new annotation if no annotation exists. */
+/**
+ * Maps a node in the graph to its annotation. Creates a new annotation if no annotation exists.
+ */
 public class NodeAnnotations<T extends Object> {
-  private HashMap<T, NodeAnnotation> annotations = new HashMap<T, NodeAnnotation>();
 
-  public NodeAnnotation get(final T node) {
-    NodeAnnotation annotation = this.annotations.get(node);
-    if (annotation == null) {
-      annotation = new NodeAnnotation();
-      this.annotations.put(node, annotation);
+    private HashMap<T, NodeAnnotation> annotations = new HashMap<T, NodeAnnotation>();
+
+    public NodeAnnotation get(final T node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return annotation;
-  }
 
-  public NodeAnnotation put(final T node, final NodeAnnotation annotation) {
-    return this.annotations.put(node, annotation);
-  }
+    public NodeAnnotation put(final T node, final NodeAnnotation annotation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

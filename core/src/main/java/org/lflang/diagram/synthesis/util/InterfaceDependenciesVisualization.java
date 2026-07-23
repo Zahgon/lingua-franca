@@ -47,171 +47,78 @@ import org.lflang.diagram.synthesis.styles.LinguaFrancaStyleExtensions;
 @ViewSynthesisShared
 public class InterfaceDependenciesVisualization extends AbstractSynthesisExtensions {
 
-  // Related synthesis option
-  public static final SynthesisOption SHOW_INTERFACE_DEPENDENCIES =
-      SynthesisOption.createCheckOption("Port Dependencies in Collapsed Reactors", false)
-          .setCategory(LinguaFrancaSynthesis.APPEARANCE);
+    // Related synthesis option
+    public static final SynthesisOption SHOW_INTERFACE_DEPENDENCIES = SynthesisOption.createCheckOption("Port Dependencies in Collapsed Reactors", false).setCategory(LinguaFrancaSynthesis.APPEARANCE);
 
-  // Properties for marking diagram elements
-  public static final Property<Boolean> INTERFACE_DEPENDENCY =
-      new Property<>("org.lflang.linguafranca.diagram.synthesis.dependency.interface", false);
+    // Properties for marking diagram elements
+    public static final Property<Boolean> INTERFACE_DEPENDENCY = new Property<>("org.lflang.linguafranca.diagram.synthesis.dependency.interface", false);
 
-  @Inject @Extension private KEdgeExtensions _kEdgeExtensions;
-  @Inject @Extension private KRenderingExtensions _kRenderingExtensions;
-  @Inject @Extension private KContainerRenderingExtensions _kContainerRenderingExtensions;
-  @Inject @Extension private LinguaFrancaStyleExtensions _linguaFrancaStyleExtensions;
-  @Inject @Extension private UtilityExtensions _utilityExtensions;
+    @Inject
+    @Extension
+    private KEdgeExtensions _kEdgeExtensions;
 
-  /** Updates the visibility of interface dependencies edges based on the expansion state. */
-  public static void updateInterfaceDependencyVisibility(KNode node, boolean expanded) {
-    Iterable<KEdge> edges =
-        IterableExtensions.filter(
-            node.getOutgoingEdges(),
-            it -> {
-              return it.getProperty(INTERFACE_DEPENDENCY);
-            });
+    @Inject
+    @Extension
+    private KRenderingExtensions _kRenderingExtensions;
 
-    Iterable<Iterable<KRendering>> renders =
-        IterableExtensions.map(
-            edges,
-            (KEdge it) -> {
-              return Iterables.<KRendering>filter(it.getData(), KRendering.class);
-            });
+    @Inject
+    @Extension
+    private KContainerRenderingExtensions _kContainerRenderingExtensions;
 
-    Iterables.concat(renders)
-        .forEach(
-            it -> {
-              KInvisibility inv =
-                  IterableExtensions.last(Iterables.filter(it.getStyles(), KInvisibility.class));
-              if (inv == null) {
-                inv = KRenderingFactory.eINSTANCE.createKInvisibility();
-                it.getStyles().add(inv);
-              }
-              inv.setInvisible(expanded);
-            });
-  }
+    @Inject
+    @Extension
+    private LinguaFrancaStyleExtensions _linguaFrancaStyleExtensions;
 
-  /**
-   * Adds interface dependencies to the node if this option is active. Visibility will be adjusted
-   * based on expansion state.
-   */
-  public Spacing addInterfaceDependencies(KNode node, boolean expanded) {
-    Spacing marginInit = null;
-    if (getBooleanValue(SHOW_INTERFACE_DEPENDENCIES)) {
-      List<Pair<KPort, KPort>> deps = getPortDependencies(node);
-      if (!deps.isEmpty()) {
-        for (Pair<KPort, KPort> pair : deps) {
-          createDependencyEdge(pair, expanded);
-        }
+    @Inject
+    @Extension
+    private UtilityExtensions _utilityExtensions;
 
-        // Fix content (label) of collapsed rendering
-        KContainerRendering contentContainer =
-            IterableExtensions.findFirst(
-                Iterables.filter(node.getData(), KContainerRendering.class),
-                it -> {
-                  return it.getProperty(KlighdProperties.COLLAPSED_RENDERING);
-                });
-        if (contentContainer != null) {
-          if (!contentContainer.getProperty(
-              LinguaFrancaShapeExtensions.REACTOR_CONTENT_CONTAINER)) {
-            contentContainer =
-                IteratorExtensions.findFirst(
-                    Iterators.filter(contentContainer.eAllContents(), KContainerRendering.class),
-                    it -> {
-                      return it.getProperty(LinguaFrancaShapeExtensions.REACTOR_CONTENT_CONTAINER);
-                    });
-          }
-          if (contentContainer != null) {
-            List<KRendering> content = ImmutableList.copyOf(contentContainer.getChildren());
-            // Put into two new containers such that they are not centered/maximized
-            KRectangle firstContainer =
-                _kContainerRenderingExtensions.addRectangle(contentContainer);
-            _kRenderingExtensions.setInvisible(firstContainer, true);
-
-            KRectangle secondContainer =
-                _kContainerRenderingExtensions.addRectangle(firstContainer);
-            _kRenderingExtensions.setInvisible(secondContainer, true);
-            _kContainerRenderingExtensions.setGridPlacement(secondContainer, 1);
-            Iterables.addAll(secondContainer.getChildren(), content);
-            _kRenderingExtensions.setPointPlacementData(
-                secondContainer,
-                _kRenderingExtensions.LEFT,
-                0,
-                0.5f,
-                _kRenderingExtensions.TOP,
-                0,
-                0,
-                _kRenderingExtensions.H_CENTRAL,
-                _kRenderingExtensions.V_TOP,
-                0,
-                0,
-                0,
-                0);
-
-            // Adjust ports separate dependency edges from label/content
-            if (content.size() > 0) {
-              marginInit =
-                  _utilityExtensions
-                      .getPortMarginsInitIfAbsent(node)
-                      .add(new ElkMargin((content.size() * 20) - 8, 0, 0, 0));
-            }
-          }
-        }
-      }
+    public static void updateInterfaceDependencyVisibility(KNode node, boolean expanded) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return marginInit;
-  }
 
-  /** Find dependencies between ports. */
-  private List<Pair<KPort, KPort>> getPortDependencies(KNode node) {
-    Set<KPort> inputPorts =
-        IterableExtensions.toSet(
-            IterableExtensions.filter(
-                node.getPorts(),
-                it -> {
-                  return it.getProperty(LinguaFrancaSynthesis.REACTOR_INPUT);
-                }));
-    Set<KPort> outputPorts =
-        IterableExtensions.toSet(
-            IterableExtensions.filter(
-                node.getPorts(),
-                it -> {
-                  return it.getProperty(LinguaFrancaSynthesis.REACTOR_OUTPUT);
-                }));
+    public Spacing addInterfaceDependencies(KNode node, boolean expanded) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // FIXME Replace with real logic
-    Random rand = new Random();
-    return IterableExtensions.toList(
-        IterableExtensions.map(
-            IterableExtensions.filter(
-                Sets.cartesianProduct(inputPorts, outputPorts),
-                it -> {
-                  return rand.nextBoolean();
-                }),
-            it -> {
-              return new Pair<KPort, KPort>(it.get(0), it.get(1));
-            }));
-  }
+    /**
+     * Find dependencies between ports.
+     */
+    private List<Pair<KPort, KPort>> getPortDependencies(KNode node) {
+        Set<KPort> inputPorts = IterableExtensions.toSet(IterableExtensions.filter(node.getPorts(), it -> {
+            return it.getProperty(LinguaFrancaSynthesis.REACTOR_INPUT);
+        }));
+        Set<KPort> outputPorts = IterableExtensions.toSet(IterableExtensions.filter(node.getPorts(), it -> {
+            return it.getProperty(LinguaFrancaSynthesis.REACTOR_OUTPUT);
+        }));
+        // FIXME Replace with real logic
+        Random rand = new Random();
+        return IterableExtensions.toList(IterableExtensions.map(IterableExtensions.filter(Sets.cartesianProduct(inputPorts, outputPorts), it -> {
+            return rand.nextBoolean();
+        }), it -> {
+            return new Pair<KPort, KPort>(it.get(0), it.get(1));
+        }));
+    }
 
-  /**
-   * Create an edges for interface dependencies and adjust visibility based on the expansion state
-   * of the node.
-   */
-  private KEdge createDependencyEdge(final Pair<KPort, KPort> connection, final boolean expanded) {
-    KEdge depEdge = _kEdgeExtensions.createEdge();
-    depEdge.setSource(connection.getKey().getNode());
-    depEdge.setSourcePort(connection.getKey());
-    depEdge.setTarget(connection.getValue().getNode());
-    depEdge.setTargetPort(connection.getValue());
-    depEdge.setProperty(InterfaceDependenciesVisualization.INTERFACE_DEPENDENCY, true);
-    depEdge.setProperty(CoreOptions.NO_LAYOUT, true); // no routing!
-    DiagramSyntheses.suppressSelectability(depEdge);
-
-    KPolyline polyline = _kEdgeExtensions.addPolyline(depEdge);
-    _kRenderingExtensions.setLineStyle(polyline, LineStyle.DOT);
-    _linguaFrancaStyleExtensions.noSelectionStyle(polyline);
-    _kRenderingExtensions.setInvisible(polyline, expanded); // make sure there is a style to toggle!
-
-    return depEdge;
-  }
+    /**
+     * Create an edges for interface dependencies and adjust visibility based on the expansion state
+     * of the node.
+     */
+    private KEdge createDependencyEdge(final Pair<KPort, KPort> connection, final boolean expanded) {
+        KEdge depEdge = _kEdgeExtensions.createEdge();
+        depEdge.setSource(connection.getKey().getNode());
+        depEdge.setSourcePort(connection.getKey());
+        depEdge.setTarget(connection.getValue().getNode());
+        depEdge.setTargetPort(connection.getValue());
+        depEdge.setProperty(InterfaceDependenciesVisualization.INTERFACE_DEPENDENCY, true);
+        // no routing!
+        depEdge.setProperty(CoreOptions.NO_LAYOUT, true);
+        DiagramSyntheses.suppressSelectability(depEdge);
+        KPolyline polyline = _kEdgeExtensions.addPolyline(depEdge);
+        _kRenderingExtensions.setLineStyle(polyline, LineStyle.DOT);
+        _linguaFrancaStyleExtensions.noSelectionStyle(polyline);
+        // make sure there is a style to toggle!
+        _kRenderingExtensions.setInvisible(polyline, expanded);
+        return depEdge;
+    }
 }

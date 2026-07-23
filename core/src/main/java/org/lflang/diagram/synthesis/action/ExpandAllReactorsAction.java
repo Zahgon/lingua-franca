@@ -16,20 +16,10 @@ import org.lflang.lf.Mode;
  */
 public class ExpandAllReactorsAction extends AbstractAction {
 
-  public static final String ID = "org.lflang.diagram.synthesis.action.ExpandAllReactorsAction";
+    public static final String ID = "org.lflang.diagram.synthesis.action.ExpandAllReactorsAction";
 
-  @Override
-  public IAction.ActionResult execute(final IAction.ActionContext context) {
-    ViewContext vc = context.getViewContext();
-    Iterator<KNode> nodes = ModelingUtil.eAllContentsOfType(vc.getViewModel(), KNode.class);
-
-    while (nodes.hasNext()) {
-      var node = nodes.next();
-      if (sourceIs(node, Mode.class) || sourceIsReactor(node)) {
-        MemorizingExpandCollapseAction.setExpansionState(
-            node, NamedInstanceUtil.getLinkedInstance(node), vc.getViewer(), true);
-      }
+    @Override
+    public IAction.ActionResult execute(final IAction.ActionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return IAction.ActionResult.createResult(true);
-  }
 }
